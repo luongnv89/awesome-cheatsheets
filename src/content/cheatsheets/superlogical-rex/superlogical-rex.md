@@ -3,11 +3,11 @@ slug: superlogical-rex
 title: Superlogical Rex — Terminal Multiplexer Cheatsheet
 category: tool
 subcategory: terminal-multiplexer
-summary: Get into the Rex public beta on macOS, learn its session/window/block model, remap keys in a Lua init.lua, script layouts with the rex CLI and Lua, let coding agents drive Rex through its built-in skill, and reach other Rex servers.
-last_updated: 2026-10-16
+summary: Get into the Rex public beta (macOS app plus Linux, FreeBSD, and Windows servers), learn its session/window/block model, remap keys in a Lua init.lua, script layouts with the rex CLI and Lua, let coding agents drive Rex, restore sessions after restarts, and reach other Rex servers over SSH or Tailscale.
+last_updated: 2026-11-29
 stale_after_days: 30
-upstream_version: "Rex Beta 0.1.0 (docs as of 2026-10-16)"
-tags: [superlogical, rex, terminal, terminal-multiplexer, macos, cli, lua, automation, agents, beta]
+upstream_version: "Rex 0.1.0-preview.25 (docs as of 2026-11-29)"
+tags: [superlogical, rex, terminal, terminal-multiplexer, macos, linux, cli, lua, automation, agents, beta]
 status: published
 authors:
   - name: luongnv89
@@ -16,39 +16,49 @@ links:
   docs: https://www.superlogical.com/rex/docs/installation
   announcement: https://www.superlogical.com/updates/public-testing-beginning
   cli: https://www.superlogical.com/rex/docs/automate/cli
+  cli-reference: https://www.superlogical.com/rex/docs/reference/cli
   config: https://www.superlogical.com/rex/docs/customize/config
   shell-scripting: https://www.superlogical.com/rex/docs/automate/shell-scripting
   lua-api: https://www.superlogical.com/rex/docs/reference/lua
   agent-skill: https://www.superlogical.com/rex/docs/automate/agent-skill
+  session-restore: https://www.superlogical.com/rex/docs/features/session-restore
+  remote-access: https://www.superlogical.com/rex/docs/linux/remote-access
   program-status: https://www.superlogical.com/rex/docs/build/program-status
 ---
 
 # Superlogical Rex — Terminal Multiplexer Cheatsheet
 
-**One-line:** Rex is the terminal multiplexer from Superlogical, the company co-founded by Ghostty creator Mitchell Hashimoto. It is a native macOS terminal whose sessions live on a Rex server, so you can close the app, reconnect from another device, and pick up where you left off. Every part of it can be scripted through the `rex` CLI, Lua, and a self-documenting server API.
+**One-line:** Rex is the terminal multiplexer from Superlogical, the company co-founded by Ghostty creator Mitchell Hashimoto. Your sessions live on a Rex server, so you can close the app, restart the server, or reconnect from another device and pick up where you left off. Every part of it can be scripted through the `rex` CLI, Lua, and a self-documenting server API.
 
 > [!WARNING]
-> Rex is in **public beta**, and the beta covers **only the macOS app**. Invites go out in waves to the Superlogical mailing list. Linux and Windows servers and iOS, Linux, and Windows clients exist but aren't part of testing yet. Commands and APIs may change before the stable release, so check `rex help` and `rex api list` on your installed build.
+> Rex is in **public beta**. All testers get the **macOS app** and the **Linux, FreeBSD, and Windows servers**. The iOS and Windows apps are for testers who enroll through Discord. A Linux client exists but isn't in testing yet. Commands and APIs change between builds, so check `rex help`, `rex version`, and `rex api list` on your install. There is no public changelog: per-version release notes are in the Rex Beta Discord `#changelog`, which you can search through the Community MCP (Step 5).
 
 ## Prerequisites
 
-- [ ] A Mac. The public beta ships only the macOS app.
+- [ ] A Mac for the Rex app, or a Linux, FreeBSD, or Windows machine to run a Rex server that a client connects to
 - [ ] An invite from the Superlogical mailing list ([sign up on the announcement page](https://www.superlogical.com/updates/public-testing-beginning))
-- [ ] A Discord account. Beta testers log in with Discord to download the app.
+- [ ] A Discord account. Beta testers log in with Discord to see downloads and install commands.
+- [ ] For a remote server: SSH access to it (recommended), or a Tailscale account
 - [ ] Optional: `jq`, for pulling IDs out of `--json` output in shell scripts
 - [ ] Optional: Claude Code, Codex, OpenCode, or Pi, for the built-in agent skill
 
 > [!NOTE]
-> Rex is free, and Superlogical says it always will be. The Rex app and server need no account and can be fully self-hosted. The mailing-list signup and Discord login apply only to the beta. The stable release will be a direct download that asks for no contact details.
+> Rex is free, and Superlogical says it always will be. The Rex app and server need no account and can be fully self-hosted. The mailing-list signup and Discord login apply only to the beta.
 
 ## Installation
 
-There is no `curl`, Homebrew, or package-manager installer during the beta. The app is the installer.
+The **macOS app** has no `curl`, Homebrew, or package-manager installer; the app is the installer. **Linux, FreeBSD, and Windows** servers do have package installs, but their exact commands and downloads appear only after you log in with Discord, so copy them from there.
+
+**macOS app:**
 
 1. Join the mailing list from the [Superlogical site](https://www.superlogical.com/) and wait for your invite.
 2. Open the [Installation page](https://www.superlogical.com/rex/docs/installation), choose **Log in with Discord**, and download **Rex for macOS**.
-3. Install and launch the app. The macOS app is self-contained: it starts its own local Rex server, so no setup is needed before you start.
-4. Open a terminal in Rex. Every Rex terminal has `rex` on its `PATH` already, with the current session and block preset in its environment. Check the server version:
+3. Install and launch the app. It starts its own local Rex server, so no setup is needed first.
+4. Open a terminal in Rex. Every Rex terminal has `rex` on its `PATH` and sets `REX_BLOCK` and `REX_SERVER`. Check the CLI and server versions:
+
+   ```bash
+   rex version
+   ```
 
    ```bash
    rex api call server.version
@@ -60,10 +70,47 @@ There is no `curl`, Homebrew, or package-manager installer during the beta. The 
    rex help
    ```
 
-> [!TIP]
-> Press `Cmd+Shift+P` to open the command palette. Every built-in and custom action is listed there, including **Install Rex for Agents**.
+**Linux, FreeBSD, and Windows servers** (methods from the docs; copy the exact commands from the logged-in install pages):
 
-Rex needs no configuration file. Add `~/.config/rex/init.lua` only when there is something you want to change (Step 2).
+| Platform | Install methods | Then |
+|---|---|---|
+| Linux | `install.sh`, which adds the Rex repository to apt, dnf, zypper, pacman, or apk; or Nix/NixOS flake | `rex server install` (systemd user unit plus lingering, no sudo) |
+| FreeBSD (server only) | `install.sh`, which adds the Rex repository to `pkg` | See the FreeBSD install page |
+| Windows (server only) | WinGet (recommended, package `Superlogical.RexServer.Preview`), MSI, or zip | `rex server install` from an admin terminal. Packages never start a server on their own. |
+
+Channels are `stable` (no releases yet), `preview`, and `snapshot`. The Linux install script takes `--channel NAME`, `--tarball` (binary only, into `/usr/local/bin`, no services), and `--dry-run`. The docs show this binary-only form:
+
+```bash
+curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --tarball
+```
+
+Linux quickstart after installing, as the user you will connect as:
+
+1. Start your personal server at boot and keep it running while you're logged out:
+
+   ```bash
+   rex server install
+   ```
+
+2. From your client, check that SSH finds `rex` on the server:
+
+   ```bash
+   ssh <USER>@<HOST> rex version
+   ```
+
+3. Connect from your client. In Rex for Mac you can instead choose **Add Remote Host…** and enter `ssh://<USER>@<HOST>`:
+
+   ```bash
+   rex -S ssh://<USER>@<HOST> ls
+   ```
+
+> [!TIP]
+> Press `Cmd+Shift+P` to open the command palette. Every built-in and custom action is listed there, including **Install Rex for Agents** and **Add Remote Host…**.
+
+> [!NOTE]
+> If `rex` is missing or the wrong copy runs, a shell startup file probably reset `PATH`. Rex sets `REX_BIN_DIR` to the right directory, so put `export PATH="$REX_BIN_DIR:$PATH"` (guarded by `[ -n "$REX_BIN_DIR" ]`) at the end of `~/.zshrc` or `~/.bashrc`. Generate shell completion with `rex completion bash|zsh|fish|powershell|nu`.
+
+Rex needs no configuration file. Add `init.lua` only when there is something you want to change (Step 2).
 
 ## Step-by-Step Setup & Optimization
 
@@ -108,30 +155,42 @@ flowchart LR
    rex block inspect
    ```
 
-4. Print the context variables Rex sets in every terminal. With no target flags, commands act on this context:
+4. Print the context variables Rex sets in every terminal. With no target flags, commands act on this terminal's block and the session that holds it:
 
    ```bash
-   echo "$REX_SESSION" "$REX_BLOCK" "$REX_SERVER"
+   echo "$REX_BLOCK" "$REX_SERVER"
    ```
 
-5. To act somewhere else, add a target flag: `-s` (session), `-w` (window), `-b` (block), `-C` (client), or `-S` (server). For example, this types into the second tab of the `build` session:
+5. Show who and where you are (identity, server, and Rex location):
+
+   ```bash
+   rex whoami
+   ```
+
+6. To act somewhere else, add a target flag: `-s` (session), `-w` (window), `-b` (block), `-C` (client, default from `REX_CLIENT`), or `-S` (server, default from `REX_SERVER`). For example, this types into the second tab of the `build` session:
 
    ```bash
    rex send -s build -w 2 'make test'
    ```
 
-Rex resolves a target by trying, in order: a full ID (`session:01a1…`), a case-insensitive label (`build`), a 1-based position (`-w 2` is the second tab), and finally the last 4+ characters of an ID. If a target matches more than one thing, the command changes nothing, lists the matches, and exits with status `3`.
+Anywhere a command takes a session, you can pass a block ID instead, so `-s "$REX_BLOCK"` always means the session of the terminal you're typing in. Rex resolves a target by trying, in order: a full ID (`session:01a1…`), a case-insensitive label (`build`), a 1-based position (`-w 2` is the second tab), and finally the last 4+ characters of an ID. If a target matches more than one thing, the command changes nothing, lists the matches, and exits with status `3`.
 
 **Verify:** `rex ls` lists at least one session, and `rex block inspect` describes the terminal you ran it in.
 
 > [!TIP]
 > Labels are handy at a prompt, but they can change, and two things can share one. Scripts should save the IDs that `--json` returns.
 
+> [!NOTE]
+> The CLI docs now list only `REX_BLOCK` and `REX_SERVER`. The CLI reference still mentions `REX_SESSION` as a fallback, and a program keeps the `REX_SESSION` it started with even after its window moves to another session. Prefer `-s "$REX_BLOCK"`.
+
+> [!TIP]
+> Community tip ([LockeAG/rex-config](https://github.com/LockeAG/rex-config)): inherited context variables can mis-target `-b` when you drive a *different* session from inside a Rex tab. Clear them for that call: `env -u REX_SESSION -u REX_BLOCK rex …`.
+
 ### Step 2 — Make the keys your own in `init.lua`
 
 **Goal:** A validated, reloaded `init.lua` with your shortcuts, sequences, and modes · **Time:** ~15 min · **Level:** intermediate
 
-Rex reads `$XDG_CONFIG_HOME/rex/init.lua`, or `~/.config/rex/init.lua` when that variable isn't set. To use a different file, set `REX_CONFIG` in the environment of the **Rex server process**. The server reads the file, not the app. The file is Lua 5.1, and `require("keys")` loads `keys.lua` from the same directory.
+On macOS and Linux, Rex reads `$XDG_CONFIG_HOME/rex/init.lua`, or `~/.config/rex/init.lua` when that variable isn't set. On Windows it reads `%AppData%\rex\init.lua`. To use a different file, set `REX_CONFIG` in the environment of the **Rex server process**. The server reads the file, not the app. The file is Lua 5.1, and `require("keys")` loads `keys.lua` from the same directory.
 
 1. Create the config directory:
 
@@ -139,7 +198,7 @@ Rex reads `$XDG_CONFIG_HOME/rex/init.lua`, or `~/.config/rex/init.lua` when that
    mkdir -p ~/.config/rex
    ```
 
-2. Add single-key shortcuts to `~/.config/rex/init.lua`. The format is `rex.bind(key, action, args)`:
+2. Add single-key shortcuts to `~/.config/rex/init.lua`. The format is `rex.bind(key, action, args)`; `rex.unbind("cmd+d")` removes a binding, including a client default, so the key goes to the terminal:
 
    ```lua
    rex.bind("cmd+d", "pane.split", { direction = "right" })
@@ -162,7 +221,7 @@ Rex reads `$XDG_CONFIG_HOME/rex/init.lua`, or `~/.config/rex/init.lua` when that
    rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" })
    ```
 
-4. Optional: add a key mode, where arrow keys resize panes until you press `Escape`. Prefix a key with the mode name and a slash (`resize/left`):
+4. Optional: add a key mode, where arrow keys resize panes until you press `Escape`. Prefix a key with the mode name and a slash (`resize/left`). Mode names use lowercase letters, digits, underscores, and hyphens:
 
    ```lua
    rex.mode("resize", { exclusive = true })
@@ -176,7 +235,7 @@ Rex reads `$XDG_CONFIG_HOME/rex/init.lua`, or `~/.config/rex/init.lua` when that
    rex.bind("resize/enter", "client.mode.exit")
    ```
 
-5. Check the file without applying it. Errors are reported as `init.lua:<LINE>`, and the command exits with status `1` on any error:
+5. Check the file without applying it. It reports counts such as `bindings`, `modes`, and `actions` (preview.25 and later also print `settings:` and `resume rules:`). Errors are reported as `init.lua:<LINE>`, and the command exits with status `1` on any error:
 
    ```bash
    rex config check
@@ -188,7 +247,7 @@ Rex reads `$XDG_CONFIG_HOME/rex/init.lua`, or `~/.config/rex/init.lua` when that
    rex config reload
    ```
 
-7. See what the running server loaded, with the file and line behind each binding:
+7. See what the running server loaded, with the file and line behind each binding, and each mode with its blocked keys:
 
    ```bash
    rex keymap
@@ -205,6 +264,8 @@ Rex reads `$XDG_CONFIG_HOME/rex/init.lua`, or `~/.config/rex/init.lua` when that
    ```
 
 **Verify:** `rex keymap` lists each new binding with its `init.lua:<LINE>` source, and pressing `Cmd+D` splits the focused pane to the right.
+
+More mode controls: `client.mode.enter` with `once = true` leaves the mode after one shortcut, `client.mode.exit_all` leaves every mode, `rex.unbind("resize/left")` removes **and blocks** that key in the mode, and `rex.unbind{ mode = "resize" }` removes the whole mode. `exclusive` is the only `rex.mode` option. To prune what a `require`d file bound, loop over `rex.bindings()` (filter with `rex.bindings{ action = "pane.split" }`) and pass entries to `rex.unbind`; these see only your config files, not client or app shortcuts.
 
 > [!IMPORTANT]
 > A key's meaning comes from three places, in rising priority: the client's defaults, then `init.lua`, then shortcuts set in the app (**Change Shortcut…**). If a binding in your file seems to do nothing, check whether the app has its own shortcut for that key.
@@ -284,13 +345,16 @@ Options shared by `rex run` and `rex split`:
 | `--wait` | Waits for the command and exits with its status |
 
 > [!NOTE]
-> Commands run with your login shell's environment, so `PATH` applies but aliases don't. Rex doesn't pass commands through a shell, so use `sh -c '…'` for pipes and `&&`. `rex send-key` uses the same key names as shortcuts, so `rex send-key ctrl+c` interrupts the running program.
+> Commands run with your login shell's environment, so `PATH` applies but aliases don't. Rex doesn't pass commands through a shell, so use `sh -c '…'` for pipes and `&&`. `rex send-key` uses the same key names as shortcuts, so `rex send-key ctrl+c` interrupts the running program. A terminal keeps about 64 MiB of scrollback; full-screen programs (editors, pagers, many TUIs) have none, so `rex capture` sees only their current screen.
+
+> [!TIP]
+> Community tip ([LockeAG/rex-config](https://github.com/LockeAG/rex-config)): to keep a tab open after its program exits, end the tab's shell command with `; exec $SHELL`, or use `--keep-open`.
 
 ### Step 4 — Custom actions, Lua scripts, and event handlers
 
-**Goal:** Your own actions in the palette, plus scripts that build layouts and react to events · **Time:** ~20 min · **Level:** advanced
+**Goal:** Your own actions in the palette, plus scripts that build layouts, ask questions, and react to events · **Time:** ~20 min · **Level:** advanced
 
-1. Define a custom action in `init.lua` and bind it. Custom action names use lowercase letters, digits, and underscores, with no dots. Dotted names such as `pane.split` belong to clients:
+1. Define a custom action in `init.lua` and bind it. Custom action names use lowercase letters, digits, and underscores, with no dots. Dotted names such as `pane.split` belong to clients. Add `repeats = true` to re-run an action while its key is held:
 
    ```lua
    rex.action{
@@ -308,25 +372,41 @@ Options shared by `rex run` and `rex split`:
    rex.bind("shift+cmd+n", "scratch")
    ```
 
-2. Reload so the action shows up in the palette and the CLI:
+2. Optional: ask the person a question in the command palette with `rex.ui.input` (a line of text) or `rex.ui.pick` (a list; `items`, `multiple`, `allow_other`). Both return `nil` plus a reason such as `cancelled` or `timeout` when there's no answer:
+
+   ```lua
+   rex.action{
+     name  = "new_branch",
+     title = "Git: New Branch…",
+     run   = function(ctx, args)
+       local name = rex.ui.input{ title = "New branch", value = "feature/" }
+       if name == nil then return end
+       rex.block.call("com.superlogical.terminal", "write", {
+         data = "git switch -c " .. name .. "\r",
+       })
+     end,
+   }
+   ```
+
+3. Reload so the actions show up in the palette and the CLI:
 
    ```bash
    rex config reload
    ```
 
-3. Run it from the CLI:
+4. Run one from the CLI:
 
    ```bash
    rex do scratch
    ```
 
-4. While you iterate, run one action straight from the file without reloading the live config:
+5. While you iterate, run one action straight from the file without reloading the live config:
 
    ```bash
    rex do ~/.config/rex/init.lua --action scratch
    ```
 
-5. Write a one-shot script, such as `htop.lua`:
+6. Write a one-shot script, such as `htop.lua`:
 
    ```lua
    rex.session.new_window{
@@ -337,19 +417,19 @@ Options shared by `rex run` and `rex split`:
    }
    ```
 
-6. Run it:
+7. Run it:
 
    ```bash
    rex do htop.lua
    ```
 
-7. Run inline Lua. Whatever the script returns is printed as JSON:
+8. Run inline Lua. Whatever the script returns is printed as JSON:
 
    ```bash
    rex do -e 'return rex.call("session.list")'
    ```
 
-8. Write a long-running handler, such as `label.lua`, which labels every terminal with its directory:
+9. Write a long-running handler, such as `label.lua`, which labels every terminal with its directory:
 
    ```lua
    rex.on("terminal.pwd_changed", function(ctx, ev)
@@ -361,24 +441,32 @@ Options shared by `rex run` and `rex split`:
    end)
    ```
 
-9. Run it across every session until you press `Ctrl+C`. Add `--for 10m` to stop after a set time, or `--fail-fast` to exit on the first handler error:
+10. Run it across every session until you press `Ctrl+C`. Add `--for 10m` to stop after a set time, or `--fail-fast` to exit on the first handler error:
 
-   ```bash
-   rex do label.lua --all
-   ```
+    ```bash
+    rex do label.lua --all
+    ```
 
-**Verify:** `rex do scratch` opens a new shell window, and `rex actions` lists `scratch`.
+**Verify:** `rex do scratch` opens a new shell window, and `rex actions` lists `scratch` and `new_branch`.
 
-Pass script arguments as `key=value` pairs (`n=2` is a number, `on=true` a boolean), or as JSON with `--args '{…}'` or `--args @args.json`. Scripts read them from `rex.args`. Use `rex.wait(event, filter, timeout)` for "start, wait, then act" scripts, and `rex.on` for handlers that should fire every time.
+Pass script arguments as `key=value` pairs (`n=2` is a number, `on=true` a boolean), or as JSON with `--args '{…}'` or `--args @args.json`. Scripts read them from `rex.args`. Use `rex.wait(event, filter, timeout)` for "start, wait, then act" scripts, `rex.on` for handlers that fire every time, and `rex.after(seconds, fn)` / `rex.every(seconds, fn)` for timers (call `t:cancel()` to stop one). Run commands with `rex.exec{ "git", "status" }` (check `r.ok`, `r.code`, `r.stdout`) or stream them with `rex.exec.start`.
+
+| Function | `init.lua` (load or action) | `rex do` script |
+|---|---|---|
+| `rex.bind`, `rex.mode`, `rex.host`, `rex.set` | Yes, at load | No effect |
+| `rex.on` | Warning, never called | Yes |
+| `rex.sleep`, `rex.wait`, `rex.after`, `rex.every` | Missing (`nil`) | Yes |
+| `rex.exec`, `rex.exec.start` | Yes | Yes |
+| `rex.ui.input`, `rex.ui.pick` | Only inside an action's `run` | Inside an action run with `rex do` |
 
 > [!WARNING]
-> `rex.on` works only in scripts run with `rex do`. In `init.lua` it is reported as a warning and never called. Event names aren't checked, so a typo registers a handler that never fires.
+> Event names aren't checked, so a typo in `rex.on` registers a handler that never fires. `rex.ui.*` returns `nil, "failed"` in a function bound directly to a key, in `rex.on` handlers, under `pcall`, in an action run by `rex.invoke`, and at the top level of the config. An action has 30 seconds to finish (time waiting on a prompt doesn't count); use `rex.exec.start` with `detach = true` for longer commands.
 
 > [!IMPORTANT]
-> App actions such as `rex do pane.split direction=right`, and `rex.client.queue(...)` inside an action, ask the macOS app to act. The app accepts them only when **Remote Control** is turned on in its settings.
+> App actions such as `rex do pane.split direction=right`, and `rex.client.queue(...)` inside an action, ask the macOS app to act. The app accepts them only when **Remote Control** is on, in **Settings › General › Client Info**.
 
 > [!CAUTION]
-> Scripts run locally with Lua's full standard library, including `io` and `os`. Treat a `.lua` script like a shell script, and read it before you run it.
+> Scripts run locally where `rex` runs, with Lua's standard library including `io` and `os`; only `io.popen` and `os.execute` are excluded (use `rex.exec`). Treat a `.lua` script like a shell script, and read it before you run it.
 
 ### Step 5 — Let coding agents drive Rex
 
@@ -396,27 +484,33 @@ Pass script arguments as `key=value` pairs (`n=2` is a number, `on=true` a boole
    rex skill setup
    ```
 
-3. Optional: set up only the current repository instead of your account:
+3. Optional: have agents name the session after their task without being asked. This is opt-in, and re-running setup without the flag keeps your earlier choice:
+
+   ```bash
+   rex skill setup --session-naming
+   ```
+
+4. Optional: set up only the current repository instead of your account:
 
    ```bash
    rex skill setup --project
    ```
 
-4. Approve the hook. In **Codex**, run `/hooks` and approve Rex's hook. **Claude Code** runs no hooks until you trust the folder it starts in.
-5. Check the install state for each agent:
+5. Approve the hook. In **Codex**, run `/hooks` and approve Rex's hook. **Claude Code** runs no hooks until you trust the folder it starts in.
+6. Check the install state for each agent:
 
    ```bash
    rex skill status
    ```
 
-6. Start a **new** agent session inside a Rex terminal, then ask things like *"Run the tests beside you and fix whatever fails"* or *"Start the dev server in another tab and tell me when it's ready."*
-7. For agents without built-in support, have the agent run this command and follow the guide it prints:
+7. Start a **new** agent session inside a Rex terminal, then ask things like *"Run the tests beside you and fix whatever fails"* or *"Start the dev server in another tab and tell me when it's ready."*
+8. For agents without built-in support, have the agent run this command and follow the guide it prints:
 
    ```bash
    rex skill show
    ```
 
-8. Optional, for Rex Beta Discord members: add the community MCP server. It searches the Rex docs and past beta discussions:
+9. Optional, for Rex Beta Discord members: add the community MCP server. It searches the Rex docs, past beta discussions, and the `#changelog` release notes:
 
    ```bash
    claude mcp add -s user --transport http superlogical https://www.superlogical.com/rex/community-mcp
@@ -431,7 +525,7 @@ Pass script arguments as `key=value` pairs (`n=2` is a number, `on=true` a boole
 | OpenCode | `opencode` | `~/.agents/skills/rex` | Not supported |
 | Pi | `pi` | `~/.agents/skills/rex` | Not supported |
 
-The hook tells the agent at session start that it runs in Rex and which session and terminal it is in. It also has the agent name the session after its task (for example `fix-login-redirect`).
+The hook tells the agent at session start that it runs in Rex and which session and terminal it is in. For Claude Code it also reports the session so it can resume after a server restart (Step 7).
 
 Report status from your own long-running scripts with the **Program Status Protocol (OSC 7501)**. Rex shows a spinner on unfocused tabs, symbols for blocked states, and indicators in the session picker:
 
@@ -446,67 +540,153 @@ rsync -a <SRC_DIR> <HOST>:<DEST_DIR> && status done "Files synced" || status err
 > [!TIP]
 > The states are `idle`, `working`, `done`, `blocked` (with `kind=permission|question|auth`), and `error`; `clear` removes records. `working` and `blocked` clear when the process exits or the next shell prompt starts. `done` and `error` survive both, and the terminal decides when to stop showing them, for example when you return to that terminal and press a key. Lua scripts can react to `terminal.program_status_changed`.
 
+> [!TIP]
+> Community tip ([Mark Holton, "Exploring Rex (Part 1)"](https://holtonma.github.io/posts/exploring-rex-part-1-addressable-panes/)): when one agent hands work to another, pass results through files rather than `rex capture`; full-screen TUIs keep no scrollback, so earlier output is lost. When waiting for an agent, match on something the agent writes, not on prompt text, which can match before it has answered. Cap review loops at a set number of rounds, then hand off to a human.
+
 > [!NOTE]
 > Name the MCP server `superlogical`, not `rex`, so it doesn't clash with the Rex skill and CLI. To uninstall the skill and hooks Rex added, run `rex skill remove`. Other skills and settings are left alone.
 
 ### Step 6 — Connect other Rex servers and use the server API
 
-**Goal:** Reach sessions on another Mac running Rex, and call any server method directly · **Time:** ~15 min · **Level:** advanced
+**Goal:** Reach sessions on another machine over SSH or Tailscale, and call any server method directly · **Time:** ~20 min · **Level:** advanced
 
-During the beta, every macOS app runs its own Rex server and can connect to other Rex servers. If you have several Macs, run Rex on each and reach any of them from one app.
+Rex trusts a caller based only on how they connect, so servers listen only locally by default. **SSH is the recommended remote path**: Rex runs your system `ssh` with your keys and config, and nothing but sshd listens on the network.
 
-1. Declare the other server in `init.lua`. `endpoints` lists addresses that Rex tries in order:
-
-   ```lua
-   rex.host{
-     label     = "<HOST_LABEL>",
-     endpoints = { "<REX_SERVER_ADDRESS>" },
-   }
-   ```
-
-2. Reload the config on this machine:
+1. Save a host by label. Endpoints are tried in order:
 
    ```bash
-   rex config reload
+   rex hosts add <HOST_LABEL> ssh://<USER>@<HOST>
    ```
 
-3. List the hosts you can target:
+2. Check which hosts answer from here:
 
    ```bash
-   rex hosts
+   rex hosts check
    ```
 
-4. List the sessions on that host:
+3. List the sessions on that host:
 
    ```bash
    rex -S <HOST_LABEL> ls
    ```
 
-5. Find API methods by name:
+4. Or declare the host in `init.lua` (fields: `label`, `endpoints` or `endpoint`, optional `id` and `icon`), then run `rex config reload`:
+
+   ```lua
+   rex.host{
+     label     = "<HOST_LABEL>",
+     endpoints = { "ssh://<USER>@<HOST>" },
+   }
+   ```
+
+5. Optional: on the machine whose server you want to reach, let that server join your tailnet through Rex's built-in Tailscale (the machine needs no Tailscale install). Pick the device name first; without `--hostname` it is `rex`:
+
+   ```bash
+   rex server tailscale on --hostname <TAILNET_NAME>
+   ```
+
+6. Find the sign-in link on first use:
+
+   ```bash
+   rex server status
+   ```
+
+7. Find API methods by name:
 
    ```bash
    rex api list -q | grep label
    ```
 
-6. Read a method's input and output schemas, plus examples:
+8. Read a method's input and output schemas, plus examples:
 
    ```bash
    rex api describe session.new_split
    ```
 
-7. Call a method. Unlike other commands, `rex api call` doesn't default to your session, so pass it explicitly:
+9. Call a method. Unlike other commands, `rex api call` doesn't default to your session, so pass the current block, which names its session:
 
    ```bash
-   rex api call -s "$REX_SESSION" session.view | jq '.windows | length'
+   rex api call -s "$REX_BLOCK" session.view | jq '.windows | length'
    ```
 
-**Verify:** `rex -S <HOST_LABEL> ls` lists the sessions running on the other machine.
+**Verify:** `rex hosts check` shows `reachable` for `<HOST_LABEL>`, and `rex -S <HOST_LABEL> ls` lists that machine's sessions.
+
+Endpoint address forms (for `-S`, `rex hosts add`, `rex.host`, and **Add Remote Host…** in the Mac app):
+
+| Form | Use |
+|---|---|
+| `ssh://[USER@]HOST[:PORT][/SOCKET]` | Recommended. Finds or starts the SSH user's personal server. |
+| `https://<NAME>.<TAILNET>.ts.net` | Built-in Tailscale or Tailscale Serve |
+| `http://<IP>:7297` | Plain HTTP or another VPN (needs `--allow-anonymous` on the server) |
+| `unix://<SOCKET_PATH>` | Works only on a device where that path exists |
+| bare `HOST` | Tries HTTPS on 443, then HTTPS on 7297, then HTTP on 7297 |
+
+A value passed to `-S` that includes a port is always an address, not a host label. `rex hosts` is a group: `list`, `add`, `edit`, `remove`, `check`. `rex home` shows the server this device follows for hosts and shortcuts; change it with `rex home set <ENDPOINT>` or `rex home unset`.
 
 > [!WARNING]
-> The public docs don't yet give the address format for `endpoints`. Ask in the Rex Beta Discord, or use the community MCP from Step 5. A value passed to `-S` that includes a port is always treated as an address, not a host label.
+> **Never expose a Rex server publicly.** A connection can do anything the server can, including starting programs as its account. A plain-HTTP listener (`--extra-listen :7297 --allow-anonymous`) checks no identity, so everyone who can reach the port has full access; use it only on a network you completely control. `rex server tailscale on` lasts until the server restarts; start the server with `--tailscale` (on Windows, `rex server install -- --tailscale`) to keep it. Your tailnet needs MagicDNS and HTTPS certificates turned on.
 
 > [!TIP]
-> The CLI and Lua APIs are generated from the API of the server you're connected to, so `rex api list --json` always matches your build. Give that output to an agent or a binding generator. In Lua, `rex.server("<HOST_LABEL>")` returns a handle whose `session`, `block`, and `call` functions go to that server.
+> Community tip ([Classmethod DevelopersIO](https://dev.classmethod.jp/en/articles/reona-superlogical-rex-beta-try/)): turning on Tailscale HTTPS certificates publishes device names in public Certificate Transparency logs, tailnet-wide, so choose a harmless `--hostname` before enabling it.
+
+> [!NOTE]
+> The docs disagree on host syncing. The CLI reference says hosts go to your home server so every device following that home sees them; the Remote Access page says `rex hosts` is CLI-only and doesn't sync to the GUI or across machines. Check on your build. On Linux, run `loginctl enable-linger` (`rex server install` does this) or logging out kills your personal server's sessions.
+
+> [!TIP]
+> The CLI and Lua APIs are generated from the API of the server you're connected to, so `rex api list --json` always matches your build. In Lua, `rex.server("<HOST_LABEL>")` returns a handle whose `session`, `block`, and `call` functions go to that server.
+
+### Step 7 — Session restore and resume rules
+
+**Goal:** Sessions, tabs, panes, and trusted agents come back after a server restart · **Time:** ~10 min · **Level:** intermediate
+
+Restarting a client restores everything, because the server holds the state. Restarting the **server** restores sessions, tabs, and panes with their labels; each program then restarts if it supports the Program Resume Protocol (OSC 7577) or matches a `detect` resume rule, and otherwise you get your shell in the last working directory.
+
+> [!NOTE]
+> Session Restore and resume rules need rex 0.1.0-preview.25 or later. After the app updates, the running server keeps its old version until it restarts, so check `rex api call server.version`, not only `rex version`.
+
+| Program | Resumes |
+|---|---|
+| Claude Code | Yes, through the hook from `rex skill setup` |
+| Pi | From its first release after 1.6.1 |
+| Codex, OpenCode, Gemini CLI, Copilot CLI, Crush | Not yet (Rex ships rules, but nothing reports) |
+
+1. Make sure the agent hook is installed (Step 5), then start Claude Code in a Rex terminal.
+2. Optional: narrow the built-in trust rules in `init.lua`. For example, resume Claude Code only under `~/code`, bring it back without `--dangerously-skip-permissions`, and never resume Codex:
+
+   ```lua
+   rex.set("resume.trust.claude.dir", "~/code")
+   rex.set("resume.trust.claude.flags.--dangerously-skip-permissions", "drop")
+   rex.set("resume.trust.codex", false)
+   ```
+
+3. Check the rules in force, then reload:
+
+   ```bash
+   rex config check
+   ```
+
+   ```bash
+   rex config reload
+   ```
+
+4. From inside a terminal, see what a restart would resume:
+
+   ```bash
+   rex block call -b "$REX_BLOCK" program_resume_records
+   ```
+
+5. After a restart, read what the server did with each saved program:
+
+   ```bash
+   rex server logs
+   ```
+
+**Verify:** On a build with Session Restore, `rex block call -b "$REX_BLOCK" program_resume_records` in a Claude Code pane shows a record with `"trusted":true`.
+
+`rex.set("resume.defaults", false)` turns off every built-in rule (sessions still restore). Start a server without saved sessions with `rex server run --restore=false`, or delete them with `rex server stop --discard`. An untrusted record carries an `untrusted_reason` such as `no_rule`, `dir_not_allowed`, or `flag_not_listed`.
+
+> [!WARNING]
+> Saved resume commands are stored in plain text (`0600`) under the server's state directory (`~/Library/Application Support/rex` for the Mac app), including any flags the rule keeps, such as a system prompt. Rex never tries to resume the same program twice, and `rex server stop` ends every program in its sessions.
 
 ## Best Practices
 
@@ -515,13 +695,16 @@ During the beta, every macOS app runs its own Rex server and can connect to othe
 - ✅ Start without a config file. Add `init.lua` only to change something, and run `rex config check` before every `rex config reload`.
 - ✅ Split large configs with `require("keys")`. Errors then name the file they came from (`keys.lua:2`).
 - ✅ Look up action names on the running app (`rex -C <CLIENT_LABEL> actions`) instead of guessing; the list depends on the client.
-- ✅ Define a custom action, not a bare Lua function binding, for anything you want in the palette, on the CLI (`rex do`), and on a key.
+- ✅ Define a custom action, not a bare Lua function binding, for anything you want in the palette, on the CLI (`rex do`), on a key, or that asks with `rex.ui.*`.
 - ✅ Declare `args` types on custom actions, so `rex do` rejects a misspelled argument instead of running.
 - ✅ Make exclusive key modes (`rex.mode("resize", { exclusive = true })`), so stray keys don't type into a terminal while you resize.
 - ✅ In scripts, capture IDs with `--json | jq` and use them as targets. Labels can change or collide.
+- ✅ Use `-s "$REX_BLOCK"` when you need the current session explicitly, such as with `rex api call`.
 - ✅ Prefer a Lua script over a long shell pipeline. It uses one server connection and needs no JSON parsing.
 - ✅ Check the second return value of Lua API calls (`local w, err = …`). A failed call returns `nil` and a message instead of raising.
 - ✅ Re-run `rex skill setup` after you install a new agent, and start a fresh agent session afterward. The hook runs only at session start.
+- ✅ Reach remote servers over `ssh://` first; it reuses your SSH keys and identifies callers.
+- ✅ Tighten resume trust rules (`resume.trust.claude.dir`, `"drop"` for risky flags) before you rely on Session Restore.
 - ✅ Emit OSC 7501 `done` or `error` right before a long script exits, so the result stays visible in the tab and session picker.
 
 ### Don't
@@ -530,10 +713,12 @@ During the beta, every macOS app runs its own Rex server and can connect to othe
 - ❌ Don't run `rex config reload` over a remote connection. It must run on the server's machine.
 - ❌ Don't set `REX_CONFIG` in your interactive shell and expect it to work. The server process must see it.
 - ❌ Don't bind a key both as an action and as the start of a sequence. The newer binding hides the older one.
-- ❌ Don't put `rex.on` handlers in `init.lua`. Run them with `rex do <SCRIPT>.lua --all`.
-- ❌ Don't forget `-s "$REX_SESSION"` with `rex api call` inside a Rex terminal.
+- ❌ Don't put `rex.on` handlers or timers in `init.lua`. Run them with `rex do <SCRIPT>.lua --all`.
+- ❌ Don't use `io.popen` or `os.execute` in Rex Lua. They're excluded; use `rex.exec`.
+- ❌ Don't forget `-s "$REX_BLOCK"` with `rex api call` inside a Rex terminal.
 - ❌ Don't expect app actions from the CLI (`rex do pane.split`, `rex.client.queue`) to work until Remote Control is on in the app settings.
-- ❌ Don't plan around Linux or Windows yet. Only the macOS app is in public testing.
+- ❌ Don't open a plain-HTTP listener (`--allow-anonymous`) on a network you don't fully control, and never expose a Rex server to the internet.
+- ❌ Don't run `rex server stop` mid-task. Stopping the server ends every program in its sessions.
 
 ## Quick Command Reference
 
@@ -543,9 +728,11 @@ Orient yourself:
 |---|---|
 | `rex ls` · `rex ls --json` | List sessions (JSON includes full IDs) |
 | `rex session inspect` · `rex block inspect` | Show the current session or terminal |
-| `rex client ls` | List connected clients (label, kind, ID) |
-| `rex hosts` | List the host labels you can pass to `-S` |
+| `rex client ls` | List connected clients (label, kind, principal, ID) |
+| `rex whoami` | Your identity, server, and Rex location |
+| `rex version` · `--json` | CLI version, commit, build date, API revision |
 | `rex help` · `rex help <COMMAND>` | All commands · one command's details |
+| `rex completion bash\|zsh\|fish\|powershell\|nu` | Generate shell completion |
 
 Build layouts and interact:
 
@@ -580,6 +767,7 @@ Key syntax in `rex.bind`:
 | Physical key, independent of layout | `ctrl+[KeyA]`, `[Digit1]`, `[ArrowLeft]` |
 | Sequence | `ctrl+b>c`, `ctrl+x>ctrl+k>s` |
 | Key in a mode | `resize/left`, `resize/g>g` |
+| Remove | `rex.unbind("cmd+d")` · `rex.unbind("resize/left")` (blocks it) · `rex.unbind{ mode = "resize" }` |
 
 Lua and actions:
 
@@ -591,6 +779,19 @@ Lua and actions:
 | `rex do <SCRIPT>.lua --all` · `--for 10m` · `--fail-fast` | Event scripts: every session · time limit · stop on first error |
 | `rex do ~/.config/rex/init.lua --action <ACTION>` | Try an action without reloading |
 
+Servers, hosts, and files:
+
+| Command | Use |
+|---|---|
+| `rex hosts` · `list` · `add <LABEL> <ENDPOINT>` · `edit` · `remove` · `check` | Manage the hosts you pass to `-S` |
+| `rex home` · `rex home set <ENDPOINT>` · `rex home unset` | Show or choose the server this device follows for hosts and shortcuts |
+| `rex server status` · `logs` · `stop` · `stop --discard` | Server state, logs, stop (ends every program), delete saved sessions |
+| `rex server install` · `--user` · `ssh://<USER>@<HOST>` | Start your server at boot (Linux systemd, Windows Service); over SSH, install Rex there too |
+| `rex server tailscale on --hostname <NAME>` · `off` · `pair` | Built-in Tailscale (runtime only) |
+| `rex forward new -L <PORT>:<HOST>:<HOSTPORT>` · `rex forward open <PORT>` · `rex forward ls` | Forward TCP ports through a Rex server, like `ssh -L`/`-R` |
+| `rex cp <FILE> :<DIR>/` · `rex cp -r ./<DIR> <HOST_LABEL>:<PATH>` | Copy files to or from a server (preview.25+) |
+| `rex open <URL_OR_FILE>` | Open on the client's machine (snapshot channel only) |
+
 Server API:
 
 | Command | Use |
@@ -598,27 +799,30 @@ Server API:
 | `rex api list` · `-q` · `--json` | All methods (and block methods) · names only · full schemas |
 | `rex api describe <METHOD>` | Input/output schema and examples |
 | `rex api call server.version` | Server version and platform |
-| `rex api call -s <SESSION> <METHOD> '<JSON>'` · `@file.json` · `-` | Call with inline, file, or stdin arguments |
+| `rex api call -s "$REX_BLOCK" <METHOD> '<JSON>'` · `@file.json` · `-` | Call with inline, file, or stdin arguments |
 
 Agents:
 
 | Command | Use |
 |---|---|
-| `rex skill setup` · `--agent <NAME>` · `--project` · `--dry-run` · `--force` · `--json` | Install the skill and hook |
+| `rex skill setup` · `--agent <NAME>` · `--project` · `--session-naming` · `--dry-run` · `--force` · `--json` | Install the skill and hook |
 | `rex skill status` | `current` / `outdated` / `missing` / `foreign` / `unreadable` / `unsupported` |
 | `rex skill show` | Print the guide for any other agent |
 | `rex skill remove` | Remove only what Rex installed |
+
+Global options: `-S` server · `-C` client · `--timeout` (default `10s`) · `--autostart` (default `true`) · `--color auto|always|never` · `-v` (repeatable).
 
 Exit statuses: `0` success · `1` failed · `2` invalid command line · `3` target not found or ambiguous · `4` server unreachable · `130` interrupted. `rex wait` and `rex run --wait` exit with the program's own status.
 
 ## Expected Outcomes
 
-- A Rex beta install on macOS where sessions survive closing the app, and you can find your way around sessions, windows, blocks, and clients from the CLI.
+- A Rex beta install (the macOS app, plus a Linux, FreeBSD, or Windows server if you have one) where sessions survive closing the app, and you can find your way around sessions, windows, blocks, and clients from the CLI.
 - An `init.lua` with your own shortcuts, tmux-style prefix sequences, and an exclusive resize mode, validated by `rex config check` and inspected with `rex keymap`.
 - Shell scripts that build a project layout in one command, type into and read terminals, and branch on exit statuses using saved block IDs.
-- Custom actions available from the palette, keys, and `rex do`, plus Lua event handlers that label terminals or send notifications on bells.
+- Custom actions available from the palette, keys, and `rex do`, including ones that ask questions with `rex.ui.input`/`rex.ui.pick`, plus Lua event handlers and timers.
 - Claude Code, Codex, OpenCode, or Pi agents that know they are in Rex and can open splits, run tests beside themselves, and read the results.
-- Long-running scripts that report `working` / `blocked` / `done` / `error` through OSC 7501, and access to sessions on other Macs running Rex.
+- Sessions, tabs, panes, and Claude Code conversations that come back after a server restart, under trust rules you chose.
+- Saved hosts reachable over SSH or built-in Tailscale, with no anonymous listener exposed, and long-running scripts that report status through OSC 7501.
 
 ## Reference
 
@@ -628,15 +832,23 @@ Exit statuses: `0` success · `1` failed · `2` invalid command line · `3` targ
 Official sources (Superlogical):
 
 - [Superlogical homepage](https://www.superlogical.com/): the company's "multiplexer for all work" plan and team
-- [Public testing is beginning](https://www.superlogical.com/updates/public-testing-beginning) (2026-10-05): beta scope, pricing, and what's next
-- [Installation](https://www.superlogical.com/rex/docs/installation)
-- Customize: [Configuration file](https://www.superlogical.com/rex/docs/customize/config) · [Keyboard shortcuts](https://www.superlogical.com/rex/docs/customize/keyboard-shortcuts) · [Key sequences](https://www.superlogical.com/rex/docs/customize/key-sequences) · [Key modes](https://www.superlogical.com/rex/docs/customize/key-modes) · [Custom actions](https://www.superlogical.com/rex/docs/customize/actions)
+- [Public testing is beginning](https://www.superlogical.com/updates/public-testing-beginning) (2026-10-05): beta terms and pricing
+- Install: [Installation](https://www.superlogical.com/rex/docs/installation) · [Linux](https://www.superlogical.com/rex/docs/linux/installation) · [FreeBSD](https://www.superlogical.com/rex/docs/freebsd/installation) · [Windows](https://www.superlogical.com/rex/docs/windows/installation) · [Running on Windows](https://www.superlogical.com/rex/docs/windows/running) · [Upgrading](https://www.superlogical.com/rex/docs/linux/upgrading) · [Server modes](https://www.superlogical.com/rex/docs/linux/server-modes)
+- Customize: [Configuration file](https://www.superlogical.com/rex/docs/customize/config) · [Keyboard shortcuts](https://www.superlogical.com/rex/docs/customize/keyboard-shortcuts) · [Key sequences](https://www.superlogical.com/rex/docs/customize/key-sequences) · [Key modes](https://www.superlogical.com/rex/docs/customize/key-modes) · [Custom actions](https://www.superlogical.com/rex/docs/customize/actions) · [Custom UI](https://www.superlogical.com/rex/docs/customize/custom-ui) · [Resume rules](https://www.superlogical.com/rex/docs/customize/resume-rules)
+- Features: [Session restore](https://www.superlogical.com/rex/docs/features/session-restore) · [Remote access](https://www.superlogical.com/rex/docs/linux/remote-access)
 - Automate: [The CLI](https://www.superlogical.com/rex/docs/automate/cli) · [Agents](https://www.superlogical.com/rex/docs/automate/agent-skill) · [Lua scripts](https://www.superlogical.com/rex/docs/automate/lua-scripts) · [Lua events](https://www.superlogical.com/rex/docs/automate/lua-events) · [Shell scripting](https://www.superlogical.com/rex/docs/automate/shell-scripting) · [Server API](https://www.superlogical.com/rex/docs/automate/server-api)
-- Build: [Program Status Protocol (OSC 7501)](https://www.superlogical.com/rex/docs/build/program-status), revision 0.4 (2026-10-10)
-- Reference: [Lua API](https://www.superlogical.com/rex/docs/reference/lua) · [Events](https://www.superlogical.com/rex/docs/reference/events)
-- Beta: [Community MCP](https://www.superlogical.com/rex/docs/beta/community-mcp) (requires Rex Beta Discord membership)
+- Build: [Program Status Protocol (OSC 7501)](https://www.superlogical.com/rex/docs/build/program-status), revision 0.4 (2026-10-10) · [Program Resume Protocol (OSC 7577)](https://www.superlogical.com/rex/docs/build/program-resume), revision 0.5 (2026-11-25)
+- Reference: [CLI](https://www.superlogical.com/rex/docs/reference/cli) · [Lua API](https://www.superlogical.com/rex/docs/reference/lua) · [Events](https://www.superlogical.com/rex/docs/reference/events) · [Mac settings](https://www.superlogical.com/rex/docs/reference/mac-settings) · [Mac actions](https://www.superlogical.com/rex/docs/reference/mac-actions)
+- Beta: [Community MCP](https://www.superlogical.com/rex/docs/beta/community-mcp) (requires Rex Beta Discord membership; only route to the `#changelog` release notes)
+- Local evidence (2026-11-29): the app-bundled CLI is rex 0.1.0-preview.25 (built 2026-11-25, API revision 24), whose `rex config check` prints resume rules and whose `rex help` lists `cp`; a still-running preview.23 server (API revision 19) lacked both. `rex open` is in neither build.
 
-Omitted areas (see the Lua API reference): floating layers (`new_layer`, `float_block`), detaching and moving blocks, terminal block methods (`process`, `size`, `set_theme`, `list_dir`), `rex.server()` cross-server scripting, the full events reference, and OSC 7501 multi-record ids, feature detection, and limits.
+Community sources (not official; tips labeled "Community tip" above):
+
+- [Mark Holton, "Exploring Rex (Part 1)"](https://holtonma.github.io/posts/exploring-rex-part-1-addressable-panes/) (2026-11-27): file-based agent handoff, waiting on agent output
+- [LockeAG/rex-config](https://github.com/LockeAG/rex-config): `; exec $SHELL`, `env -u REX_SESSION -u REX_BLOCK` targeting
+- [Classmethod DevelopersIO, "Trying Out the Beta Version of Superlogical's Rex"](https://dev.classmethod.jp/en/articles/reona-superlogical-rex-beta-try/) (2026-10-31): Tailscale HTTPS and Certificate Transparency logs
+
+Omitted areas (see the docs): floating layers, detaching and moving blocks, `rex window`/`rex block` subcommands, Linux shared and login servers, Tailscale Serve and tailnet listeners, writing custom resume rules with `detect`, OSC 7577 details, `rex terminfo`, and iOS settings.
 
 - [Related: Herdr agent multiplexer cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/herdr/herdr.md)
 - [Related: Claude Code cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/claude-code/claude-code.md)
