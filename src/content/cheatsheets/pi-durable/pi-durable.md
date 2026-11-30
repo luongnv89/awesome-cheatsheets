@@ -33,7 +33,6 @@ links:
 - [ ] An API key for a `@earendil-works/pi-ai` provider, such as `OPENAI_API_KEY` for `openaiProvider()`
 - [ ] Optional: a Pi checkout, to run the 40+ official examples
 - [ ] Optional for Cloudflare: a Workers project with a SQLite-backed Durable Object, and Agents SDK (`agents`) 0.34.0 or later
-- [ ] Optional for the community demo (`disler/durable-pi`): Node.js 24, [`just`](https://github.com/casey/just), `zsh`, and an `OPENROUTER_API_KEY`
 
 > [!NOTE]
 > Pi Durable doesn't replace the Pi coding agent ([`pi-dev`](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/pi-dev/pi-dev.md)). Use the coding agent when one person drives a terminal and restarts it by hand after a crash. Use Pi Durable when the agent has to outlive the terminal: Slack bots, triage daemons, long jobs, agents that wait hours for an approval, several people steering one conversation, or agents running in a container or Durable Object.
@@ -85,31 +84,6 @@ links:
    ```
 
    Switch back with `git checkout v1.7.0 && npm install && npm run build` before running the numbered examples the later Verify lines cite.
-
-6. Optional: install the community demo from the IndyDevDan video, a network of durable agents with web, terminal, and `curl` clients. Clone it outside the Pi checkout, and set `OPENROUTER_API_KEY` in `.env` after the copy:
-
-   ```bash
-   git clone https://github.com/disler/durable-pi.git
-   cd durable-pi
-   cp .env.example .env
-   cp dpi-network.example.yaml dpi-network.yaml
-   just install
-   just net up local
-   just hub build
-   ```
-
-   Then run this machine's device server, and in a second terminal the web UI on `http://localhost:4781`:
-
-   ```bash
-   just backend run
-   ```
-
-   ```bash
-   just hub start
-   ```
-
-> [!IMPORTANT]
-> `disler/durable-pi` is a community demo pinned to **pi-durable 1.0.3**. Its code predates 1.5 (TypeBox schemas, `content` tool results, `watchEvents()`, polling approvals), so read it for patterns, not for API. Every snippet in this sheet follows the 1.7 README.
 
 > [!TIP]
 > The launch post puts the package at about 15k lines without tests (as of v1.0), small enough for your coding agent to read. Point the agent at `packages/durable` (README, CHANGELOG, and `test/examples`) at the tag you installed, and let it build on top.
@@ -745,15 +719,6 @@ Run an official example (from `packages/durable` in a Pi checkout):
 node --conditions=source --experimental-strip-types test/examples/18-json.ts --state "What is in this directory?"
 ```
 
-Community demo (`disler/durable-pi`, pinned to pi-durable 1.0.3, not part of pi-durable):
-
-| Command | Use |
-|---|---|
-| `just net up <DEVICE>` | Bring a device online: env file, token, service, registry (idempotent) |
-| `just backend run` | This machine's device server on `:4780` |
-| `just hub start` | Web UI on `http://localhost:4781` |
-| `just proactive take` · `bug` · `stop` | Fresh proactive-demo take · deploy the bad commit now · end the demo |
-
 ## Expected Outcomes
 
 - A harness on durable storage whose runs continue after a crash, with exactly-once submissions and a crash-loop guard that ends runaway tasks visibly.
@@ -784,6 +749,19 @@ Community walkthroughs:
 
 - [Pi Durable PROACTIVE Agents](https://youtu.be/DNDYYHsypZg) (IndyDevDan, YouTube, 2026-10-12): a classifier-triggered on-call agent that fixes an incident and waits for deploy approval, a multi-device agent network, shared app state, durable jobs, live-toggled extensions, and forks
 - [`disler/durable-pi`](https://github.com/disler/durable-pi): the video's code (MIT). It pins pi-durable 1.0.3, so its API predates 1.5: `dpi-backend` and its [v1 API](https://github.com/disler/durable-pi/blob/main/apps/dpi-backend/API.md), the hub, `dpi-tui`, and the [proactive demo](https://github.com/disler/durable-pi/tree/main/apps/proactive-dpi-demo)
+  - Setup (Node.js 24, [`just`](https://github.com/casey/just), `zsh`, and an `OPENROUTER_API_KEY` in `.env`; clone it outside the Pi checkout):
+
+    ```bash
+    git clone https://github.com/disler/durable-pi.git
+    cd durable-pi
+    cp .env.example .env
+    cp dpi-network.example.yaml dpi-network.yaml
+    just install
+    just net up local
+    just hub build
+    ```
+
+  - Run: `just backend run` (this machine's device server on `:4780`), then `just hub start` in a second terminal (web UI on `http://localhost:4781`); `just proactive take` · `bug` · `stop` drive the proactive demo.
 - [Pi Durable from the ground up](https://akshayparkhi.net/2026/Oct/20/pi-durable-from-the-ground-up) (Akshay Parkhi, 2026-10-20): a tutorial written against an earlier release
 
 Community discussion: [Hacker News launch thread](https://news.ycombinator.com/item?id=49925969) (library-first versus SDK-style harnesses) · [r/LLMDevs thread](https://www.reddit.com/r/LLMDevs/comments/1wyx4ec/pi_durable_an_experimental_harness_for/) (stale `replay: "safe"` annotations; exactly-once submissions versus side effects) · [explainx.ai — Pi 1.0 + Durable](https://explainx.ai/blog/earendil-pi-1-durable-minimal-harness-2026) (when Durable is worth it)

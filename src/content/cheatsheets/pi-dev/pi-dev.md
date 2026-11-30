@@ -290,12 +290,12 @@ links:
 
 **Verify:** `pi -c` continues your last session and `/tree` jumps to an earlier point.
 
-### Step 7 — Packages, skills, MCP, and codemode
+### Step 7 — Extend Pi: packages, skills, MCP, and extensions
 
-**Goal:** Skills, packages, and MCP servers installed only after review · **Time:** ~20 min · **Level:** advanced
+**Goal:** Reviewed packages, skills, MCP servers, and one tested extension wired in · **Time:** ~1 h · **Level:** advanced
 
 - Prefer the Pi-native path first: ask Pi to write the extension, skill, prompt template, or theme for your exact workflow, then review it and reload it.
-- Install shared Pi packages only after you know the workflow repeats and you have reviewed the source:
+- Install shared Pi packages only after you know the workflow repeats and you have reviewed the source; extensions run arbitrary code with your permissions, and skills can tell the model to run executables:
 
   ```bash
   pi install npm:<PACKAGE>@<VERSION>
@@ -315,8 +315,7 @@ links:
   | Prompt templates | `~/.pi/agent/prompts/` | `.pi/prompts/` |
   | Themes | `~/.pi/agent/themes/` | `.pi/themes/` |
 
-- Invoke skills with `/skill:name`; use `/skill:name args` to append arguments as user input.
-- Keep skill descriptions specific because Pi loads full skill instructions only when the task matches the name/description.
+- Invoke skills with `/skill:name`; use `/skill:name args` to append arguments as user input. Keep skill descriptions specific because Pi loads full skill instructions only when the task matches the name/description.
 - Add MCP servers (user-level `~/.pi/agent/mcp.json` by default; `-l` writes project `.pi/mcp.json`, read only in trusted projects):
 
   ```bash
@@ -327,29 +326,14 @@ links:
   ```
 
 - Manage servers in a session with `/mcp` (sign in, reconnect, enable/disable, change exposure); skip MCP for one run with `--no-mcp`.
-- MCP tools default to `codemode` exposure: scripts in the `codemode` tool call them, and they are not declared to the model directly. Enable codemode without MCP by adding it to the default tools:
-
-  ```json
-  {
-    "defaultTools": ["+codemode"]
-  }
-  ```
-
-- Adjust tools per run with `+name` / `-name` entries or `*` patterns:
+- MCP tools default to `codemode` exposure: scripts in the `codemode` tool call them, and they are not declared to the model directly. Enable codemode without MCP with `"defaultTools": ["+codemode"]` in settings, or adjust tools per run with `+name` / `-name` entries or `*` patterns:
 
   ```bash
   pi --tools +codemode,-write
   pi --exclude-tools 'mcp__*'
   ```
 
-**Verify:** `pi list` shows installed packages, `pi mcp list` reports your servers connected, and `/skill:name` invokes a local skill.
-
-### Step 8 — Advanced extension and automation path
-
-**Goal:** A tested custom extension or programmatic mode wired in · **Time:** ~1 h · **Level:** advanced
-
-- Use extensions when you need custom tools, commands, lifecycle hooks, UI, provider registration, path protection, or permission gates.
-- Start with one TypeScript file and test with `pi -e`:
+- Write an extension when you need custom tools, commands, lifecycle hooks, UI, provider registration, path protection, or permission gates. Start with one TypeScript file and test it with `pi -e ./my-extension.ts`:
 
   ```ts
   import { type ExtensionAPI, isToolCallEventType } from "@earendil-works/pi-coding-agent";
@@ -364,11 +348,6 @@ links:
   }
   ```
 
-  ```bash
-  pi -e ./my-extension.ts
-  ```
-
-- Review third-party package source before installing: extensions run arbitrary code with your permissions, and skills can tell the model to run executables.
 - Move stable extensions to `~/.pi/agent/extensions/` or `.pi/extensions/`, then run `/reload`. `--no-extensions` also disables the built-in extensions; reload one with `-e builtin:mcp`.
 - Use `models.json` for custom model endpoints such as Ollama, LM Studio, vLLM, SGLang, or OpenAI-, Anthropic-, or Google-compatible APIs; add `"$schema": "https://pi.dev/schemas/models.schema.json"` for validation.
 - Use print, JSON, or RPC mode, or the SDK, only when you need programmatic integration rather than interactive TUI work:
@@ -379,7 +358,7 @@ links:
   pi --mode rpc
   ```
 
-**Verify:** `pi -e ./my-extension.ts` loaded your extension and a dangerous command triggered the confirm gate.
+**Verify:** `pi list` shows installed packages, `pi mcp list` reports your servers connected, `/skill:name` invokes a local skill, and `pi -e ./my-extension.ts` blocks an `rm -rf` command until you confirm.
 
 ## Best Practices
 
