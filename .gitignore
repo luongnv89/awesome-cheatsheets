@@ -39,3 +39,9 @@ pnpm-debug.log*
 
 # Agent-readiness scan scratch (website-agent-readiness skill)
 .agent-ready/
+
+# X post drafts (cheatsheet-x-post skill)
+x-contents/
+
+# IDD run state and cache
+.idd/
