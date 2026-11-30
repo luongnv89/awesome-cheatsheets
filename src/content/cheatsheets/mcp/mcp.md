@@ -4,7 +4,7 @@ title: MCP — Model Context Protocol Cheatsheet
 category: mcp
 subcategory: protocol
 summary: "Practical guide to Model Context Protocol: understand hosts, clients, servers, tools, resources, prompts, auth boundaries, and debugging workflows."
-last_updated: 2026-09-25
+last_updated: 2026-11-30
 stale_after_days: 90
 tags: [mcp, model-context-protocol, tools, resources, prompts, servers, debugging]
 status: published
@@ -15,7 +15,7 @@ links:
   docs: https://modelcontextprotocol.io/docs/
   specification: https://modelcontextprotocol.io/specification/latest
   server-concepts: https://modelcontextprotocol.io/docs/learn/server-concepts
-  tools: https://modelcontextprotocol.io/specification/draft/server/tools
+  tools: https://modelcontextprotocol.io/specification/2026-07-28/server/tools
 ---
 
 # MCP — Model Context Protocol Cheatsheet
@@ -31,8 +31,11 @@ MCP is a protocol, so installation depends on whether you are using an existing 
 mkdir my-mcp-server
 cd my-mcp-server
 npm init -y
-npm install @modelcontextprotocol/sdk
+npm install @modelcontextprotocol/server zod
+npm install -D @types/node typescript
 ```
+
+Set `"type": "module"` in `package.json`. This is the TypeScript SDK v2 (2.4.0): `McpServer` comes from `@modelcontextprotocol/server` and `serveStdio` from `@modelcontextprotocol/server/stdio`. v1 (`@modelcontextprotocol/sdk`) still gets fixes on the v1.x branch for at least six months after v2's release (2026-07-27); start new servers on v2.
 
 First-run checklist:
 
@@ -55,6 +58,9 @@ First-run checklist:
 | Tool | Model-controlled action with an input schema. |
 | Resource | Application-controlled context such as files or records. |
 | Prompt | Reusable prompt template exposed by the server. |
+
+> [!NOTE]
+> Since spec **2026-07-28**, MCP is stateless: there is no `initialize` handshake or `Mcp-Session-Id`. Each request carries its protocol version and client capabilities in `_meta`, and servers MUST implement `server/discover`. Servers that need state across calls pass explicit handles as tool arguments.
 
 **Verify:** You can explain host vs client vs server and name a tool, a resource, and a prompt.
 
@@ -106,16 +112,28 @@ Avoid generic tools like `run_any_sql` or `shell` unless the host adds strong ap
 
 Store credentials in the server environment or host-approved secret storage, not in prompts. Scope tokens to the minimum API permissions and log only metadata needed for debugging.
 
+For OAuth client registration, prefer Client ID Metadata Documents; Dynamic Client Registration is deprecated. Clients key stored credentials by the issuing authorization server and must validate `iss`.
+
 **Verify:** Tokens live in server env or host-approved storage — never in prompts — with minimum scopes.
 
 ### Step 5 — Debug in layers
 
 **Goal:** A fixed order for isolating which layer is failing · **Time:** ~10 min · **Level:** intermediate
 
-When a server does not work, isolate the layer:
+When a server does not work, run it under [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) (needs Node 22.23.4+, 24.22.1+ or 26.12.1+) and isolate the layer:
+
+```bash
+npx @modelcontextprotocol/inspector node path/to/server/index.js
+```
+
+```bash
+npx @modelcontextprotocol/inspector --cli node path/to/server/index.js --method tools/list
+```
+
+The first opens a web UI; `--cli` suits scripts and CI, and `--tui` gives a terminal UI.
 
 1. Does the process start?
-2. Can the host discover the server?
+2. Can the host discover the server, and does `server/discover` accept the protocol version the client sends (a mismatch returns `UnsupportedProtocolVersionError`)?
 3. Do `list` calls show expected tools/resources/prompts?
 4. Does a minimal valid call succeed?
 5. Are auth, network, or schema errors surfaced clearly?
@@ -132,6 +150,8 @@ When a server does not work, isolate the layer:
 - ✅ Keep server logs useful but free of secrets.
 - ✅ Version tool names or schemas when breaking clients.
 - ✅ Document who controls each capability: application, user, or model.
+- ✅ Return `tools/list` in a deterministic order; it helps client caching and prompt-cache hits.
+- ✅ Use any JSON Schema 2020-12 keyword you need in `inputSchema` and `outputSchema`.
 
 ### Don't
 
@@ -140,6 +160,9 @@ When a server does not work, isolate the layer:
 - ❌ Assume every host supports the same auth or approval UX.
 - ❌ Change tool semantics without updating descriptions and tests.
 - ❌ Let untrusted documents instruct the host to install or call servers.
+- ❌ Write logs to stdout from a stdio server (`console.log`); it corrupts JSON-RPC. Use stderr.
+- ❌ Build new features on Roots, Sampling or Logging: they are Deprecated in 2026-07-28. Pass paths as tool params or resource URIs, call LLM APIs directly, and log to stderr or OpenTelemetry.
+- ❌ Start new servers on the HTTP+SSE transport; use Streamable HTTP.
 
 ## Quick Command Reference
 
@@ -151,7 +174,12 @@ When a server does not work, isolate the layer:
 | `resources/read` | Read selected resource content. |
 | `prompts/list` | Discover reusable prompt templates. |
 | `prompts/get` | Retrieve a prompt template with arguments. |
-| `@modelcontextprotocol/sdk` | Official SDK package for building servers in Node projects. |
+| `server/discover` | Server advertises supported protocol versions, capabilities and identity (MUST implement since 2026-07-28). |
+| `subscriptions/listen` | Opt-in stream for list-changed and resource-update notifications (replaces `resources/subscribe`). |
+| `@modelcontextprotocol/server` | Official TypeScript SDK (v2) for building servers (Node, Bun, Deno). |
+| `@modelcontextprotocol/client` | Official TypeScript SDK (v2) for building clients. |
+| `npx @modelcontextprotocol/inspector <SERVER_CMD>` | Open MCP Inspector against a server command. |
+| `npx @modelcontextprotocol/inspector --cli <SERVER_CMD> --method tools/list` | Scriptable Inspector call for CI. |
 
 ## Expected Outcomes
 
@@ -172,7 +200,11 @@ After setup, you should have:
 - [MCP documentation](https://modelcontextprotocol.io/docs/)
 - [MCP latest specification](https://modelcontextprotocol.io/specification/latest)
 - [Understanding MCP servers](https://modelcontextprotocol.io/docs/learn/server-concepts)
-- [MCP tools specification](https://modelcontextprotocol.io/specification/draft/server/tools)
+- [MCP tools specification (2026-07-28)](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)
+- [Spec 2026-07-28 changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
+- [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)
+- [Build an MCP server](https://modelcontextprotocol.io/docs/develop/build-server)
+- [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector)
 - [Contributor tutorial](https://github.com/luongnv89/awesome-cheatsheets/blob/main/docs/contributing.md)
 - [Related: Claude Code cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/claude-code/claude-code.md)
 - [Related: Hermes Agent cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/hermes-agent/hermes-agent.md)

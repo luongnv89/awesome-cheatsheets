@@ -4,16 +4,16 @@ title: Obsidian — Knowledge Vault Cheatsheet
 category: tool
 subcategory: knowledge-management
 summary: Step-by-step path to a low-friction Obsidian vault — install, enable core plugins, link liberally over foldering, use Daily Notes + MOCs, back up with Git, and grow from beginner capture to a compounding second brain.
-last_updated: 2026-05-29
+last_updated: 2026-11-30
 stale_after_days: 180
-upstream_version: "Obsidian 1.x"
+upstream_version: "1.15.1"
 tags: [obsidian, note-taking, knowledge-management, pkm, zettelkasten, markdown, dataview, second-brain]
 status: published
 authors:
   - name: luongnv89
 links:
   homepage: https://obsidian.md/
-  docs: https://help.obsidian.md/
+  docs: https://obsidian.md/help/
   forum: https://forum.obsidian.md/
 ---
 
@@ -27,7 +27,7 @@ links:
 
 ## Installation
 
-Obsidian is a desktop/mobile **application** (not a CLI). It is free for personal use, requires no account, and runs on Windows, macOS, Linux, iOS, and Android.
+Obsidian is a desktop/mobile **application**; since 1.12 it also ships **Obsidian CLI** for scripting, automation, and integration with external tools (enable it in **Settings → General → Command line interface**; the app must be running). It is free for personal use, requires no account, and runs on Windows, macOS, Linux, iOS, and Android.
 
 **Primary — download from the official site:**
 - [obsidian.md/download](https://obsidian.md/download)
@@ -74,9 +74,12 @@ Open **Settings (⚙)** → **Core plugins** and turn on the essentials:
 - **Quick Switcher** — `Ctrl/Cmd + O` to jump to any note
 - **Search** & **Command Palette** (`Ctrl/Cmd + P`)
 - **Canvas** — visual mind-mapping (optional)
+- **Bases** — database-like table/cards/kanban views of your notes' properties (optional)
 
 > [!NOTE]
 > Core plugins are first-party and zero-risk. Get value from them before reaching for community plugins.
+>
+> New vaults (1.15.1+) hide the left ribbon; turn it on in **Settings → Interface → Show ribbon**, or use the Command palette.
 
 **Verify:** Daily Notes, Backlinks, and Quick Switcher are enabled under Settings → Core plugins.
 
@@ -84,11 +87,11 @@ Open **Settings (⚙)** → **Core plugins** and turn on the essentials:
 
 **Goal:** File, attachment, and naming conventions fixed before the vault grows · **Time:** ~5 min · **Level:** beginner
 
-- **Settings → Files & Links:** set a default location for new notes (root or a `Notes` folder), and an **Attachments** folder for images/PDFs so media doesn't litter the root.
+- **Settings → Files and links:** set a default location for new notes (root or a `Notes` folder), and an **Attachments** folder for images/PDFs so media doesn't litter the root.
 - **Settings → Appearance:** pick a theme. The built-in light/dark themes are fine to start; community themes can come later.
 - Decide **naming conventions now**: lowercase tags (`#project`, not `#Project`), and a rule for singular vs. plural. Consistency makes search and tags actually work.
 
-**Verify:** Settings → Files & Links shows your default note location and attachments folder, and your tag casing rule is written down.
+**Verify:** Settings → Files and links shows your default note location and attachments folder, and your tag casing rule is written down.
 
 ### Step 3 — Create a Home MOC + Daily Folder
 
@@ -187,6 +190,9 @@ Commonly recommended starters:
 
 **Goal:** Dataview queries rendering live lists from note metadata · **Time:** ~20 min · **Level:** intermediate
 
+> [!TIP]
+> Try the first-party **Bases** core plugin first for property-based tables, cards and kanban boards; reach for Dataview when you need DQL or task queries.
+
 With the **Dataview** plugin enabled, embed a query in a fenced `dataview` block. Queries read the properties and `file.*` metadata across your vault.
 
 List recent daily notes (uses `file.day`, the date Dataview infers from a note's filename):
@@ -283,6 +289,7 @@ Review the **Graph weekly**, spot clusters, and promote recurring themes into ne
 | Find orphaned files | Command palette → *Find orphaned files* |
 | Open dev console (debug) | `Ctrl/Cmd + Shift + I` |
 | Dataview list | ` ```dataview ` + `LIST WHERE ...` |
+| Obsidian CLI (app running) | `obsidian daily` · `obsidian search query="meeting notes"` |
 | Git backup | `git add . && git commit -m "..."` |
 
 ## Expected Outcomes (after Steps 1–4)
@@ -299,7 +306,7 @@ Review the **Graph weekly**, spot clusters, and promote recurring themes into ne
 <summary>Sources & deeper reading</summary>
 
 - **Official site & download:** [obsidian.md](https://obsidian.md/) · [obsidian.md/download](https://obsidian.md/download)
-- **Help / docs:** [help.obsidian.md](https://help.obsidian.md/)
+- **Help / docs:** [obsidian.md/help](https://obsidian.md/help/) · [Obsidian CLI](https://obsidian.md/help/cli) · [Bases](https://obsidian.md/help/bases)
 - **Community forum:** [forum.obsidian.md](https://forum.obsidian.md/)
 - **Dataview plugin:** [blacksmithgu/obsidian-dataview](https://github.com/blacksmithgu/obsidian-dataview) · [DQL reference](https://blacksmithgu.github.io/obsidian-dataview/)
 - **Templater plugin:** [SilentVoid13/Templater](https://github.com/SilentVoid13/Templater)

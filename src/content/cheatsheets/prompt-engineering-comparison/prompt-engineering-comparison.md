@@ -4,17 +4,18 @@ title: Prompt Engineering Comparison — Coding Agents Cheatsheet
 category: comparison
 subcategory: prompting-patterns
 summary: "Comparison guide for prompt engineering across coding agents: task framing, context selection, constraints, examples, evaluation, and iteration patterns."
-last_updated: 2026-09-25
+last_updated: 2026-11-30
 stale_after_days: 120
 tags: [prompt-engineering, comparison, coding-agents, prompts, evaluation, context]
 status: published
 authors:
   - name: luongnv89
 links:
-  homepage: https://platform.openai.com/docs/guides/prompt-engineering
+  homepage: https://developers.openai.com/api/docs/guides/prompt-engineering
   openai-prompting: https://developers.openai.com/api/docs/guides/prompting
   anthropic-overview: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview
   anthropic-tutorial: https://github.com/anthropics/prompt-eng-interactive-tutorial
+  anthropic-best-practices: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
 ---
 
 # Prompt Engineering Comparison — Coding Agents Cheatsheet
@@ -112,6 +113,8 @@ Track prompt quality with observable outcomes:
 - Did reviewers find preventable issues?
 - Can another agent reproduce the workflow from the prompt?
 
+Keep production prompts in version control next to the code they drive, with fixtures and eval checks, and roll changes out like code. OpenAI deprecated stored prompt objects (`v1/prompts`) in favor of this approach.
+
 **Verify:** You scored your last prompt against the checklist above and found what to tighten.
 
 ## Best Practices
@@ -124,6 +127,7 @@ Track prompt quality with observable outcomes:
 - ✅ Use explicit output formats for reviews and handoffs.
 - ✅ Separate exploration prompts from implementation prompts.
 - ✅ Improve prompts after failures just as you improve tests.
+- ✅ Check each vendor's current prompting guide when switching models; shorthand that works on one model may need explicit steps on another.
 
 ### Don't
 
@@ -160,10 +164,11 @@ After applying these patterns, you should have:
 <details>
 <summary>Sources & deeper reading</summary>
 
-- [OpenAI prompt engineering guide](https://platform.openai.com/docs/guides/prompt-engineering)
+- [OpenAI prompt engineering guide](https://developers.openai.com/api/docs/guides/prompt-engineering)
 - [OpenAI prompting guide](https://developers.openai.com/api/docs/guides/prompting)
 - [Anthropic prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
-- [Anthropic prompt engineering interactive tutorial](https://github.com/anthropics/prompt-eng-interactive-tutorial)
+- [Anthropic: Prompting best practices (current models)](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+- [Anthropic prompt engineering interactive tutorial (written for Claude 3; see Prompting best practices where they differ)](https://github.com/anthropics/prompt-eng-interactive-tutorial)
 - [Contributor tutorial](https://github.com/luongnv89/awesome-cheatsheets/blob/main/docs/contributing.md)
 - [Related: Claude Code cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/claude-code/claude-code.md)
 - [Related: Codex cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/codex/codex.md)

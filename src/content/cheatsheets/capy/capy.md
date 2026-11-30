@@ -3,12 +3,12 @@ slug: capy
 title: Capy — Coding Agent Orchestrator Cheatsheet
 category: tool
 subcategory: coding-agent
-summary: "Set up and run Capy 0.7.2, which orchestrates coding agents in the cloud or on your own devices: connect GitHub, tune the dev environment, snapshots, and secrets, split work across subagents, run a Captain that directs a crew of threads, host threads headless with the Dock CLI, automate recurring jobs, and drive it from the REST API."
-last_updated: 2026-11-03
+summary: "Set up and run Capy 0.10, which orchestrates coding agents in the cloud or on your own devices: connect GitHub, tune the dev environment, snapshots, and secrets, split work across subagents, run a Captain that directs a crew of threads, host threads headless with the Dock CLI, automate recurring jobs, and drive it from the REST API."
+last_updated: 2026-11-30
 stale_after_days: 90
 tags: [capy, cloud-coding-agent, parallel-agents, captains, subagents, dock-cli, automations, code-review, github, mcp, agents-md, snapshots]
 status: published
-upstream_version: "0.7.2"
+upstream_version: "0.10.0"
 authors:
   - name: luongnv89
 links:
@@ -111,7 +111,7 @@ export CAPY_API_KEY="capy_..."
 **Goal:** A signed-in workspace and a first PR opened from a thread · **Time:** ~15 min · **Level:** beginner
 
 1. Create the project and attach repositories; the project owns the repository catalog and each repo's base branch.
-2. Start a thread, pick where it runs under **Run on** (the cloud, this computer, or a paired device), pick a model, and send one prompt for one task:
+2. Start a thread, pick where it runs under **Run on** (the cloud, this computer, or a paired device), pick a model, and send one prompt for one task (you can move a running thread later with **Move to a device** in the composer's machine menu):
 
    ```text
    Fix the flaky retry test in packages/queue and open a PR.
@@ -225,7 +225,7 @@ export CAPY_API_KEY="capy_..."
    Ask before starting more than two threads at once. Don't message other Captains unless I ask. Read their digest instead.
    ```
 
-7. Track the work in **Issues** (sidebar): start from **For you**, **Assigned to me**, or **Mentioned**, and filter by status, assignee, labels, due date, or relations. Issues can block or relate to each other, hold sub-issues, and show linked PRs; threads file, update, and close issues as they work, and the thread that owns an issue wakes when someone comments on it.
+7. Track the work in **Issues** (sidebar): start from **For you**, **Assigned to me**, or **Mentioned**, and filter by status, assignee, labels, due date, or relations. Issues can block or relate to each other, hold sub-issues, and show linked PRs; threads file, update, and close issues as they work, and the thread that owns an issue wakes when someone comments on it. Switch to **Board** under **Layout** to drag issues between status columns.
 
 **Verify:** the Captain's crew lists the threads it started, the **Pull requests** page filtered by **Captain** shows their PRs, and the **Digest** tab lists the decisions waiting on you.
 
@@ -251,7 +251,7 @@ export CAPY_API_KEY="capy_..."
      -d '{"service": "checkout", "environment": "staging", "status": "failed"}'
    ```
 
-8. Manage automations from the API when an integration needs to — create, list by project, enable, disable, delete, and restore.
+8. Manage automations from the API when an integration needs to — create, list by project, edit, run, cancel, list runs, enable, disable, delete, restore, and rotate the webhook URL.
 
    ```bash
    curl -sS -X POST "https://api.capy.ai/api/v1/automations/$AUTOMATION_ID/disable" \
@@ -398,6 +398,7 @@ export CAPY_API_KEY="capy_..."
 - ❌ Don't share a Captain casually: everyone you share it with can message it, and it always acts with its owner's GitHub access and subscriptions.
 - ❌ Don't approve a Dock pairing code someone sent you, and don't run the desktop app and `capy dock` as the same user at once.
 - ❌ Don't duplicate a rule across several instruction files; state it once in the narrowest scope that covers it.
+- ❌ Don't leave unpushed work on a sleeping cloud machine: after 14 days asleep it is deleted and the thread restarts from Setup.
 - ❌ Don't background a dev server with `nohup` and poll for it in a `startup` entry — declare its port instead.
 
 ## Quick Command Reference
@@ -410,7 +411,8 @@ Web app:
 | Steer a busy agent | `Enter` (default) |
 | Queue behind the current turn | `Option`/`Alt` + `Enter` |
 | Interrupt the agent | `Cmd`/`Ctrl` + `Enter` |
-| Side chat · fork | `/side` · `/fork` or `/fork-summary` |
+| Plan before changing anything | Start the message with `/plan` |
+| Side chat · fork | `/side` (or `/btw`) · `/fork` or `/fork-summary` |
 | Start a Captain | **New Captain** in the sidebar, or **Promote to Captain** on a thread |
 | Undo a Captain | **Demote to thread** · **Archive** (crew sleeps) · **Delete** (crew returns to your list) |
 | Track work | **Issues** in the sidebar — **For you**, **Assigned to me**, **Mentioned** |
@@ -478,10 +480,10 @@ Slack directives (inside an `@Capy` message):
 <details>
 <summary>Sources & deeper reading</summary>
 
-Official docs (facts and commands; verified against Capy 0.7.2, Nov 1, 2026):
+Official docs (facts and commands; verified against Capy 0.10.0, Nov 24, 2026):
 
 - [Capy docs](https://docs.capy.ai/welcome) — [LLM-friendly index](https://docs.capy.ai/llms.txt) · [Quickstart](https://docs.capy.ai/quickstart) · [Models & pricing](https://docs.capy.ai/models-and-pricing) · [FAQ](https://docs.capy.ai/faq)
-- [Changelog](https://capy.ai/changelog) — 0.7.0 (Oct 31, 2026): Captains and Issues are GA, Dock CLI, context breakdown; 0.7.2 (Nov 1, 2026): Dock CLI on macOS, Linux, and Windows
+- [Changelog](https://capy.ai/changelog) — 0.7.0 (Oct 31, 2026): Captains and Issues are GA, Dock CLI, context breakdown; 0.7.2 (Nov 1, 2026): Dock CLI on macOS, Linux, and Windows; 0.8.0 (Nov 10): split panes, SSO and passkeys; 0.9.0 (Nov 15): Captains-first sidebar, model favorites, Move to a device, `/plan`; 0.10.0 (Nov 24): Issues board, Drive editing in the thread pane
 - [Captains](https://docs.capy.ai/captains) · [Background work](https://docs.capy.ai/async-work) · [Subagents](https://docs.capy.ai/subagents) · [Threads](https://docs.capy.ai/threads)
 - [Dock CLI](https://docs.capy.ai/dock) · [Desktop app and devices](https://docs.capy.ai/desktop) · [Machines](https://docs.capy.ai/machines)
 - [Projects](https://docs.capy.ai/projects) · [Pull requests](https://docs.capy.ai/pull-requests) · [Reviews](https://docs.capy.ai/review) · [Environment](https://docs.capy.ai/environment) · [Snapshots](https://docs.capy.ai/environment#snapshots) · [Secrets](https://docs.capy.ai/secrets)
@@ -494,9 +496,9 @@ Community sources & context (independent of vendor docs unless noted):
 
 - [@capydotai on X](https://x.com/capydotai) — **vendor-published** release announcements, including the 0.7.0 Captains launch
 - [Capy on EveryDev.ai](https://www.everydev.ai/tools/capy) — tool listing and plan/pricing breakdown, including the 25-concurrent-agent framing
-- [Best AI Coding Tools and Agents (2026)](https://superset.sh/compare/best-ai-coding-agents-2026) — third-party comparison placing Capy among cloud coding agents
+- [Best AI Coding Tools and Agents (2026)](https://paradev.com/compare/best-ai-coding-agents-2026) — third-party comparison placing Capy among cloud coding agents
 - [Capy on Y Combinator](https://www.ycombinator.com/companies/capy) — company background (founded 2024, San Francisco)
-- [Capy articles](https://capy.ai/articles) and [About Capy](https://capy.ai/about) — **vendor-published** positioning and comparisons, not independent evaluation. Posts from before 0.7.0 (such as "Captain vs Build") describe an older read-only planning "Captain" that is not the 0.7.0 Captain.
+- [Capy resources](https://capy.ai/resources) and [About Capy](https://capy.ai/about) — **vendor-published** positioning and comparisons, not independent evaluation. Posts from before 0.7.0 (such as "Captain vs Build") describe an older read-only planning "Captain" that is not the 0.7.0 Captain.
 
 Omitted areas (see docs): Issues beyond the basics in Step 5 (no guide page yet — see the changelog and the [Issues API](https://docs.capy.ai/api-reference/issues/list-issues)), individual API endpoint schemas (use the generated reference and `openapi.json`), the Explore page, plugins, and themes, cloud phones and OIDC cloud credentials, billing and auto-reload mechanics, enterprise SSO/BYOK details, Tailscale networking, computer-use and desktop-driving workflows, image generation, and support processes.
 

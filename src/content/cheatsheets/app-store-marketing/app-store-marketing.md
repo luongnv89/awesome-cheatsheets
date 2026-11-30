@@ -4,7 +4,7 @@ title: App Store Marketing 101 — Selling Apple Apps Cheatsheet
 category: concept
 subcategory: app-marketing
 summary: "Basic marketing for selling iPhone, iPad and Mac apps through the App Store. Covers the download funnel, positioning, App Store Optimization, product-page conversion, honest monetization, ratings and retention, off-store traffic and Apple's free featuring. Each claim is checked against Apple's docs, and the work can be done with an AI agent."
-last_updated: 2026-11-03
+last_updated: 2026-11-30
 stale_after_days: 180
 tags: [app-store, aso, marketing, apple, indie-dev, mac-apps, app-store-connect, agent-workflows, skills]
 status: published
@@ -37,26 +37,26 @@ links:
 
 Marketing is mostly decisions, not software, but an agent can do the repetitive parts: auditing keywords, drafting metadata, generating screenshots, checking guidelines and replying to reviews. You need two free tools.
 
-**1. Agent skills.** Install Luong's four App Store skills with [`asm`](https://github.com/luongnv89/agent-skill-manager), one skill per command:
+**1. Agent skills.** Install Luong's four App Store skills with [`asm`](https://github.com/luongnv89/asm), one skill per command:
 
 ```bash
 npm install -g agent-skill-manager
 ```
 
 ```bash
-asm install github:luongnv89/skills --path skills/aso-marketing -p claude --yes
+asm install github:luongnv89/skills --path extras/aso-marketing -p claude --yes
 ```
 
 ```bash
-asm install github:luongnv89/skills --path skills/appstore-assets -p claude --yes
+asm install github:luongnv89/skills --path extras/appstore-assets -p claude --yes
 ```
 
 ```bash
-asm install github:luongnv89/skills --path skills/appstore-review-checker -p claude --yes
+asm install github:luongnv89/skills --path extras/appstore-review-checker -p claude --yes
 ```
 
 ```bash
-asm install github:luongnv89/skills --path skills/product-launch -p claude --yes
+asm install github:luongnv89/skills --path extras/product-launch -p claude --yes
 ```
 
 | Skill | What it does (from its own description) |
@@ -304,6 +304,7 @@ Apple says search ranking uses **text relevance** (your app name, subtitle, keyw
    asc reviews respond --review-id "<REVIEW_ID>" --response "<REPLY_TEXT>"
    ```
 6. Watch retention at D1, D7 and D30 in your in-app analytics, and build sharing into the product, for example exportable session summaries. **Rule of thumb:** improving retention usually pays more than buying acquisition.
+7. For auto-renewable subscriptions, configure **retention messages** in App Store Connect (November 2026). They appear in the cancellation flow, remind subscribers of the subscription's value, and can include text, images or a special offer; you set subscriber eligibility and the wait time between offers. The Retention Messaging API (by request) picks a message per subscriber.
 
 > [!CAUTION]
 > Never pay for or incentivize ratings. The **Section 3 introduction** of the App Review Guidelines forbids manipulating reviews or chart rankings with paid, incentivized, filtered or fake feedback. **3.2.2(x)** forbids forcing users to rate the app to unlock features. **5.6.3 Discovery Fraud** forbids manipulating reviews, charts, search or referrals. **5.6.1** forbids custom review prompts.
@@ -377,7 +378,7 @@ Commands are grouped by goal. `asc` flags are taken from the CLI's README, comma
 
 ```bash
 npm install -g agent-skill-manager
-asm install github:luongnv89/skills --path skills/aso-marketing -p claude --yes
+asm install github:luongnv89/skills --path extras/aso-marketing -p claude --yes
 brew install asc
 asc version
 asc auth status --validate
@@ -474,7 +475,7 @@ After working through Steps 1–7 you have:
 
 - [App Store for developers](https://developer.apple.com/app-store/)
 - [App Store search](https://developer.apple.com/app-store/search/) — the ranking inputs (name, subtitle, keywords, primary category, user behavior); keyword-field rules; promotional text doesn't affect ranking
-- [App information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information) — name 2–30 characters, subtitle 30 characters
+- [App and compliance information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-compliance-information) — name 2–30 characters, subtitle 30 characters
 - [Platform version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) — keywords 100 bytes (localizable), promotional text 170 characters without resubmission, description 4,000 characters, up to 3 app previews
 - [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications) — up to 10 per device size; Mac 16:10, required
 - [App preview specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications) — 15–30 s; macOS landscape 1920 × 1080
@@ -494,6 +495,7 @@ After working through Steps 1–7 you have:
 - [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) — 2.3.7 metadata and trademarks; 2.3.14 creative assets; 3.1.2(a)/(c) subscriptions; 3.2.2(x) forced ratings; Section 3 intro on paid and incentivized reviews; 5.6, 5.6.1, 5.6.3
 - [Requesting App Store reviews](https://developer.apple.com/documentation/storekit/requesting-app-store-reviews) — at most 3 prompts in 365 days, timing guidance, `action=write-review`
 - [`RequestReviewAction`](https://developer.apple.com/documentation/storekit/requestreviewaction) — iOS and iPadOS 16, Mac Catalyst 16, macOS 13, visionOS 1 or later
+- [Retention messages announcement (November 2026)](https://developer.apple.com/news/?id=fk9ps3gv) — shown in the subscription cancellation flow; eligibility, wait time, optional offer; Retention Messaging API by request
 - [App Store Small Business Program](https://developer.apple.com/app-store/small-business-program/) — 15% commission, US$1 million threshold, enrollment required
 - [Promoting apps with Smart App Banners](https://developer.apple.com/documentation/webkit/promoting-apps-with-smart-app-banners) — Safari on iOS, `apple-itunes-app` meta tag
 - [Getting featured on the App Store](https://developer.apple.com/app-store/getting-featured/) — what editors look for, at least 2 weeks' notice, up to 3 months for wider consideration
@@ -510,7 +512,7 @@ After working through Steps 1–7 you have:
 - [`asc`: App Store Connect CLI](https://github.com/rorkai/App-Store-Connect-CLI) (independent, MIT) and its [command map](https://github.com/rorkai/App-Store-Connect-CLI/blob/main/docs/COMMANDS.md)
 - [luongnv89/skills](https://github.com/luongnv89/skills): `aso-marketing`, `appstore-assets`, `appstore-review-checker`, `product-launch`
 - [asc agent skills](https://github.com/rorkai/app-store-connect-cli-skills), installed with `asc install-skills`
-- [agent-skill-manager (`asm`)](https://github.com/luongnv89/agent-skill-manager)
+- [agent-skill-manager (`asm`)](https://github.com/luongnv89/asm)
 - [Related: ASM cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/asm/asm.md)
 - [Related: Agent Skills cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/agent-skills/agent-skills.md)
 

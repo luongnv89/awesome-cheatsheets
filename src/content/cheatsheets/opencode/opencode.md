@@ -4,9 +4,9 @@ title: OpenCode — Terminal Agent Cheatsheet
 category: tool
 subcategory: terminal-agent
 summary: "Practical setup guide for OpenCode: install the terminal agent, connect providers, configure project behavior, and run safe coding workflows from the CLI."
-last_updated: 2026-09-25
+last_updated: 2026-11-30
 stale_after_days: 90
-upstream_version: "opencode-ai 1.18.x"
+upstream_version: "@opencode/cli 2.4.x"
 tags: [opencode, coding-agent, terminal, providers, cli, models]
 status: published
 authors:
@@ -25,18 +25,21 @@ links:
 
 ## Installation
 
-Install from the official OpenCode install script or documented package channels.
+Install OpenCode 2 from the official install script or documented package channels.
 
 ```bash
-# Official install script
-curl -fsSL https://opencode.ai/install | bash
+# Official install script (OpenCode 2)
+curl -fsSL https://opencode.ai/v2/install | bash
 
-# Node package alternative
-npm install -g opencode-ai
+# npm package
+npm install -g @opencode/cli
 
-# Homebrew tap documented by OpenCode
-brew install anomalyco/tap/opencode
+# Homebrew tap
+brew install anomalyco/tap/opencode-v2
 ```
+
+> [!IMPORTANT]
+> Upgrading from OpenCode 1? Both versions use the `opencode` command and are not installed side by side. Remove a package-managed V1 install first (the V2 curl installer replaces the V1 binary) and see the migration guide in Reference.
 
 First run from a project root and connect at least one model provider:
 
@@ -61,7 +64,7 @@ opencode auth login
 opencode
 ```
 
-Use `/connect` or the documented auth flow to add keys. Confirm the chosen model can read, edit, and run checks in your repo before adding more providers.
+Run `/connect` in the TUI (or `opencode auth login`), then `/models` to pick a model; `opencode auth list` shows connected providers. Confirm the chosen model can read, edit, and run checks in your repo before adding more providers.
 
 **Verify:** `opencode auth login` succeeded and a first prompt ran inside `opencode`.
 
@@ -69,7 +72,7 @@ Use `/connect` or the documented auth flow to add keys. Confirm the chosen model
 
 **Goal:** Concise, versioned project guidance covering stack, checks, and boundaries · **Time:** ~10 min · **Level:** beginner
 
-Create project guidance that explains the stack, checks, and file boundaries. Keep it concise and versioned.
+Create an `AGENTS.md` at the repo root that explains the stack, checks, and file boundaries (OpenCode also loads `~/.config/opencode/AGENTS.md` and nested `AGENTS.md` files). Keep it concise and versioned.
 
 ```md
 # Agent instructions
@@ -79,7 +82,7 @@ Create project guidance that explains the stack, checks, and file boundaries. Ke
 - Mention the GitHub issue in commits and PRs
 ```
 
-**Verify:** Your instructions file names the package manager, the check command, and what's off-limits.
+**Verify:** Your `AGENTS.md` names the package manager, the check command, and what's off-limits.
 
 ### Step 3 — Use CLI commands for automation
 
@@ -90,11 +93,10 @@ OpenCode can be driven interactively or through documented CLI subcommands.
 ```bash
 opencode --help
 opencode auth --help
-opencode agent --help
 opencode run "Summarize this repo's test setup"
 ```
 
-Use command-line invocation for repeatable jobs such as summarizing a repo, applying a focused patch, or running a review prompt in CI-like scripts.
+Use command-line invocation for repeatable jobs such as summarizing a repo, applying a focused patch, or running a review prompt in CI-like scripts. Define custom agents as Markdown in `.opencode/agents/<name>.md` (see Agents docs).
 
 **Verify:** `opencode --help` lists the subcommands your scripts will call.
 
@@ -135,6 +137,7 @@ Treat the diff, command output, and acceptance criteria as the review artifact.
 - ✅ Keep provider keys in OpenCode auth/config storage, not in repository files.
 - ✅ Put durable project instructions in versioned docs.
 - ✅ Ask for a short plan before edits and run checks after each slice.
+- ✅ OpenCode 2 runs one shared background service for TUI, desktop and web; use `opencode --standalone` for an isolated run (e.g. CI) and `ANTHROPIC_API_KEY=... opencode --standalone` for env-based credentials.
 - ✅ Use local models for low-risk summarization or privacy-sensitive exploration when appropriate.
 
 ### Don't
@@ -149,14 +152,15 @@ Treat the diff, command output, and acceptance criteria as the review artifact.
 
 | Command | Use |
 |---|---|
-| `curl -fsSL https://opencode.ai/install | bash` | Install with the official script. |
-| `npm install -g opencode-ai` | Install with npm. |
-| `brew install anomalyco/tap/opencode` | Install with the documented Homebrew tap. |
+| `curl -fsSL https://opencode.ai/v2/install \| bash` | Install OpenCode 2 with the official script. |
+| `npm install -g @opencode/cli` | Install with npm. |
+| `brew install anomalyco/tap/opencode-v2` | Install with the documented Homebrew tap. |
 | `opencode` | Start the terminal agent in the current project. |
 | `opencode auth login` | Connect provider credentials. |
 | `opencode run "<prompt>"` | Run a non-interactive prompt for scripts. |
 | `opencode auth --help` | Inspect provider/auth commands. |
-| `opencode agent --help` | Inspect agent-management commands. |
+| `opencode auth list` | List connected provider accounts and environment connections. |
+| `opencode mini` | Start the minimal interactive interface. |
 
 ## Expected Outcomes
 
@@ -176,6 +180,9 @@ After setup, you should have:
 - [OpenCode documentation](https://opencode.ai/docs/)
 - [OpenCode CLI docs](https://opencode.ai/docs/cli/)
 - [OpenCode providers docs](https://opencode.ai/docs/providers/)
+- [OpenCode instructions (AGENTS.md)](https://opencode.ai/docs/instructions/)
+- [OpenCode agents docs](https://opencode.ai/docs/agents/)
+- [Migrating from OpenCode 1](https://opencode.ai/docs/migrate-v1/)
 - [OpenCode GitHub repository](https://github.com/anomalyco/opencode)
 - [Contributor tutorial](https://github.com/luongnv89/awesome-cheatsheets/blob/main/docs/contributing.md)
 - [Related: Claude Code cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/claude-code/claude-code.md)

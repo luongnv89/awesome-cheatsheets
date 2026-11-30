@@ -4,7 +4,7 @@ title: Linear — Issue Tracking Starter Cheatsheet
 category: tool
 subcategory: project-management
 summary: Beginner path through Linear — sign up, learn the workspace → team → issue model, drive everything from the keyboard, plan with cycles, projects, and initiatives, triage incoming work, and wire up GitHub, Slack, and the Linear MCP server.
-last_updated: 2026-11-11
+last_updated: 2026-11-30
 stale_after_days: 120
 tags: [linear, project-management, issue-tracking, productivity, keyboard-shortcuts, github, mcp]
 status: published
@@ -183,7 +183,7 @@ First MCP server in Codex? Enable `experimental_use_rmcp_client = true` in `~/.c
 **Verify:** A PR containing `Fixes <TEAM>-1` shows on the issue, and merging it moves the issue to Done.
 
 > [!TIP]
-> Need read-only agent access? Point the client at `https://mcp.linear.app/mcp/readonly` instead. Inside Linear, open the built-in **Linear Agent** with `Cmd/Ctrl J` or `@Linear` in a comment.
+> Need read-only agent access? Choose read-only on the consent screen, or point the client at `https://mcp.linear.app/mcp/readonly`. Inside Linear, open the built-in **Linear Agent** with `Cmd/Ctrl J` or `@Linear` in a comment.
 
 ### Step 8 — Use Business-plan extras (optional)
 
@@ -272,8 +272,7 @@ Only on **Business** and **Enterprise** plans:
 
 **Official docs**
 - [Docs home](https://linear.app/docs) · [Start guide](https://linear.app/docs/start-guide) · [Concepts](https://linear.app/docs/conceptual-model) · [Download Linear](https://linear.app/docs/get-the-app)
-- [Creating issues](https://linear.app/docs/creating-issues) · [Issue properties](https://linear.app/docs/issue-property) · [Assign and delegate](https://linear.app/docs/assigning-issues) · [Parent and sub-issues](https://linear.app/docs/parent-and-sub-issues) · [Select issues](https://linear.app/docs/select-issues)
-- [Inbox](https://linear.app/docs/inbox) · [My Issues](https://linear.app/docs/my-issues) · [Search](https://linear.app/docs/search) · [Filters](https://linear.app/docs/filters) · [Display options](https://linear.app/docs/display-options) · [Custom views](https://linear.app/docs/custom-views)
+- [Creating issues](https://linear.app/docs/creating-issues) · [Issue properties](https://linear.app/docs/issue-property) · [Assign and delegate](https://linear.app/docs/assigning-issues) · [Parent and sub-issues](https://linear.app/docs/parent-and-sub-issues)- [Inbox](https://linear.app/docs/inbox) · [My Issues](https://linear.app/docs/my-issues) · [Search](https://linear.app/docs/search) · [Filters](https://linear.app/docs/filters) · [Display options](https://linear.app/docs/display-options) · [Custom views](https://linear.app/docs/custom-views)
 - [Cycles](https://linear.app/docs/use-cycles) · [Projects](https://linear.app/docs/projects) · [Initiatives](https://linear.app/docs/initiatives) · [Triage](https://linear.app/docs/triage) · [Teams](https://linear.app/docs/teams) · [Workspaces](https://linear.app/docs/workspaces)
 - [GitHub](https://linear.app/docs/github) · [Slack](https://linear.app/docs/slack) · [Import guide](https://linear.app/docs/import-issues) (Jira, Asana, GitHub Issues, Shortcut; admin only)
 - [MCP server](https://linear.app/docs/mcp) · [Linear Agent](https://linear.app/docs/linear-agent) · [Agents in Linear](https://linear.app/docs/agents-in-linear)
@@ -286,6 +285,6 @@ Only on **Business** and **Enterprise** plans:
 
 Omitted areas (see docs): editor formatting, notifications settings, documents, issue templates, project updates and timeline, releases, dashboards, Code Intelligence and coding agents, enterprise SSO/SCIM, and niche integrations (Zendesk, Intercom, Sentry, Figma, Microsoft Teams).
 
-> Shortcuts and plan details were checked against linear.app docs on 2026-11-11. Linear ships weekly — re-check pricing and AI features before relying on them.
+> Shortcuts and plan details were checked against linear.app docs on 2026-11-30. Linear ships weekly — re-check pricing and AI features before relying on them.
 
 </details>

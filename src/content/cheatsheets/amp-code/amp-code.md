@@ -3,10 +3,10 @@ slug: amp-code
 title: Amp — Agentic Coding CLI Cheatsheet
 category: tool
 subcategory: coding-agent
-summary: "Practical path from install to advanced Amp use: pick the right Dial mode, add AGENTS.md guidance, lock down tools and MCP servers, then automate with execute mode, threads, and cloud orbs."
-last_updated: 2026-11-12
+summary: "Practical path from install to advanced Amp use: pick a model and effort in the model selector, add AGENTS.md guidance, lock down tools and MCP servers, then automate with execute mode, threads, and cloud orbs."
+last_updated: 2026-11-30
 stale_after_days: 90
-tags: [amp, ampcode, coding-agent, cli, terminal, mcp, agents-md]
+tags: [amp, ampcode, coding-agent, cli, terminal, mcp, agents-md, model-selector]
 status: published
 authors:
   - name: luongnv89
@@ -14,17 +14,17 @@ links:
   homepage: https://ampcode.com/
   docs: https://ampcode.com/docs
   cli: https://ampcode.com/docs/cli
-  dial: https://ampcode.com/docs/the-dial
+  model_selector: https://ampcode.com/docs/model-selector
   settings: https://ampcode.com/docs/cli/settings
 ---
 
 # Amp — Agentic Coding CLI Cheatsheet
 
-**One-line:** Amp is an agentic coding tool that runs from your terminal, on cloud orbs, or on your own runners. You pick how hard it works with the Dial (`low` → `ultra`) and can share, resume, or reference every thread.
+**One-line:** Amp is an agentic coding tool that runs from your terminal, on cloud orbs, or on your own runners. You pick the model and effort for each thread in the model selector (or leave it on Staff Pick) and can share, resume, or reference every thread.
 
 ## Prerequisites
 
-- [ ] macOS, Linux, or Windows through WSL (Amp recommends WezTerm or Alacritty over Windows Terminal for clipboard support)
+- [ ] macOS, Linux, or Windows through WSL for the CLI (Amp also ships native desktop apps, including Windows since Nov 2026; Amp recommends WezTerm or Alacritty over Windows Terminal for clipboard support)
 - [ ] An Amp account at [ampcode.com](https://ampcode.com/)
 - [ ] A Git repository to work in
 - [ ] `$EDITOR` set if you want `Ctrl+G` prompt editing and `amp config edit`
@@ -63,15 +63,11 @@ amp version
 
 ## Step-by-Step Setup & Optimization
 
-### Step 1 — First thread and the Dial
+### Step 1 — First thread and the model selector
 
-**Goal:** A working thread in the right mode, with your editor connected · **Time:** ~10 min · **Level:** beginner
+**Goal:** A working thread on the right model, with your editor connected · **Time:** ~10 min · **Level:** beginner
 
-1. Run `amp` in your repository. Before you send the first message, press `Ctrl+S` to turn the Dial:
-   - `low`: small, well-defined tasks such as a focused fix, test, or refactor
-   - `medium`: the default for most work
-   - `high`: hard tasks where a subtle miss is expensive
-   - `ultra`: open-ended work such as migrations, architecture, or changes that cross many files
+1. Run `amp` in your repository. New threads start on **Staff Pick** (the model the Amp team recommends; Claude Opus 5.5 as of Nov 2026). To choose, press `Ctrl+S`, pick a model, and use `←`/`→` to set effort.
 2. Type `@` to mention files, and press `Ctrl+V` (also on macOS) to paste a screenshot.
 3. Connect your editor (VS Code, Cursor, Windsurf, Zed, or Neovim with the amp.nvim plugin): press `Ctrl+O` and select `ide connect`.
 4. Install shell completions, for example in Zsh after `compinit`:
@@ -79,10 +75,10 @@ amp version
    source <(amp completions zsh)
    ```
 
-**Verify:** `amp version` prints a version, and the first thread shows the mode you picked.
+**Verify:** `amp version` prints a version, and the thread's prompt box shows the model and effort you picked.
 
 > [!IMPORTANT]
-> A thread keeps the mode it had when you sent its first message. To switch modes, start a new thread, which opens in the mode you used last, so check the Dial before sending. Start at `medium`. Starting too low can cost more in retries, and starting too high wastes credits on simple changes.
+> You can switch model and effort mid-thread with `Ctrl+S`, but the first message after a switch costs more because the prompt cache belongs to one model. Set the default under Settings → Model Selector → New Threads Start On (Staff Pick, Last Choice, or a fixed model).
 
 ### Step 2 — Add AGENTS.md guidance
 
@@ -124,7 +120,8 @@ amp version
    ```bash
    amp config edit --workspace
    ```
-3. Add the schema and the key settings:
+   `amp.mcpPermissions` (and `amp.dangerouslyAllowAll`, `amp.proxy`) only take effect in **user** settings (`amp config edit`) or managed settings; Amp ignores them in `.amp/settings.json`.
+3. Add the schema and the key settings to your user settings file:
    ```json
    {
      "$schema": "https://ampcode.com/cli-settings.schema.json",
@@ -186,6 +183,10 @@ amp version
    ```bash
    amp -x "what package manager is used here?"
    ```
+   Pick the model and effort for a scripted run (`--effort` needs `--model` in execute mode):
+   ```bash
+   amp -x "Review this repository" --model openai/gpt-6-astra --effort xhigh
+   ```
 2. In CI, use an access token from Settings (it starts with `sgamp_`). The session token from `amp login` expires within an hour, and the CLI rejects it here:
    ```bash
    export AMP_API_KEY=<ACCESS_TOKEN>
@@ -220,7 +221,7 @@ amp version
 
 ### Do
 
-- Pick the mode by how hard the task is, not by the model behind it. The models behind each mode change over time.
+- Leave new threads on Staff Pick unless a task needs a specific model; raise effort for hard tasks, lower it for small ones.
 - Use one thread per task. A thread that mixes unrelated work gives the agent worse context.
 - Have the agent verify its own work, for example by running end-to-end tests (ideally in an orb) before you review.
 - Keep `AGENTS.md` short and scoped. Move language-specific rules into @-mentioned files with `globs`.
@@ -231,10 +232,10 @@ amp version
 ### Don't
 
 - Don't run Amp against untrusted repos on your main machine. Tools run without prompts.
-- Don't expect to change modes mid-thread. Start a new thread instead.
+- Don't switch models casually mid-thread; the next message reads the whole thread uncached and costs more.
 - Don't put `AMP_API_KEY` or other secrets in `AGENTS.md`, settings committed to the repo, or prompts.
 - Don't approve workspace MCP servers in a repo you haven't reviewed.
-- Don't use `ultra` for small fixes. It spends time and credits a `low` or `medium` thread would save.
+- Don't run small fixes at the highest effort; it spends time and credits for no gain.
 
 ## Quick Command Reference
 
@@ -262,7 +263,7 @@ amp version
 | Key | Action |
 | --- | ------ |
 | `Ctrl+O` | Command palette |
-| `Ctrl+S` | Turn the Dial (before the first message) |
+| `Ctrl+S` | Open the model selector (model + effort; works mid-thread) |
 | `Ctrl+G` | Edit the prompt in `$EDITOR` |
 | `Ctrl+V` | Paste an image |
 | `Ctrl+R` | Prompt history |
@@ -276,7 +277,7 @@ amp version
 ## Expected Outcomes
 
 - `amp` is installed, logged in, and connected to your editor.
-- Each task runs in its own thread, in a mode that fits how hard the task is.
+- Each task runs in its own thread, on a model and effort that fit how hard the task is.
 - `AGENTS.md` gives every thread your build, test, and convention rules.
 - Tool and MCP exposure is deliberate: unused tools are disabled, and workspace servers are approved on purpose.
 - Scripted runs use `amp -x` with `AMP_API_KEY`, and long or parallel work goes to orbs with `amp -ox`.
@@ -292,7 +293,7 @@ amp version
 - [Execute Mode](https://ampcode.com/docs/cli/execute-mode)
 - [Configuration](https://ampcode.com/docs/cli/settings)
 - [CLI Keybindings](https://ampcode.com/docs/cli/keybindings)
-- [The Dial](https://ampcode.com/docs/the-dial)
+- [Model Selector](https://ampcode.com/docs/model-selector)
 - [Tools and permissions](https://ampcode.com/docs/tools)
 - [AGENTS.md](https://ampcode.com/docs/customize/agents-md)
 - [MCP](https://ampcode.com/docs/customize/mcp)
@@ -300,7 +301,7 @@ amp version
 - [Threads](https://ampcode.com/docs/threads)
 - [Pricing](https://ampcode.com/docs/pricing)
 - [Chronicle (release notes)](https://ampcode.com/chronicle)
-- [Amp news: The Dial](https://ampcode.com/news/the-dial)
+- [Amp news: Bye Bye, Dial](https://ampcode.com/news/bye-bye-dial)
 - [How Karl Clement Uses Amp](https://ampcode.com/docs/using-amp/karl)
 - [Kipt guide: Amp Code](https://kipt.me/guides/amp-code) (third-party)
 - [Amp Neovim plugin](https://github.com/ampcode/amp.nvim)

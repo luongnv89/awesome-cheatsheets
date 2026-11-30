@@ -4,19 +4,19 @@ title: Codex — Coding Agent Cheatsheet
 category: tool
 subcategory: coding-agent
 summary: "Practical operating guide for OpenAI Codex: install the local CLI, choose models, tune sandbox and approval policies, and run repository tasks safely."
-last_updated: 2026-09-25
+last_updated: 2026-11-30
 stale_after_days: 90
-upstream_version: "@openai/codex 0.156.x"
+upstream_version: "@openai/codex 0.172.x"
 tags: [codex, openai, coding-agent, cli, sandbox, approvals]
 status: published
 authors:
   - name: luongnv89
 links:
-  homepage: https://developers.openai.com/codex/
+  homepage: https://learn.chatgpt.com/docs
   repo: https://github.com/openai/codex
-  cli-reference: https://developers.openai.com/codex/cli/reference
-  config: https://developers.openai.com/codex/config-basic
-  security: https://developers.openai.com/codex/agent-approvals-security
+  cli-reference: https://learn.chatgpt.com/docs/developer-commands?surface=cli
+  config: https://learn.chatgpt.com/docs/config-file/config-basic
+  security: https://learn.chatgpt.com/docs/agent-approvals-security
 ---
 
 # Codex — Coding Agent Cheatsheet
@@ -25,9 +25,12 @@ links:
 
 ## Installation
 
-Install Codex from the official OpenAI repository or package channels.
+Install Codex with the official standalone installer, npm, or Homebrew.
 
 ```bash
+# Standalone installer (macOS/Linux)
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+
 # npm install path from the official repository
 npm i -g @openai/codex
 
@@ -56,7 +59,7 @@ First-run checklist:
 |---|---|
 | `codex` CLI | Terminal-native repo edits, tests, and PR prep. |
 | Codex IDE extension | Editor-integrated review and implementation loops. |
-| `codex app` | Desktop workflow when you want a local app surface. |
+| `codex app` | Opens the ChatGPT desktop app (macOS/Windows) on your workspace. |
 | Codex Web | Cloud task delegation from ChatGPT/Codex surfaces. |
 
 **Verify:** You know which interface you're using and why — CLI, IDE, app, or web.
@@ -65,10 +68,10 @@ First-run checklist:
 
 **Goal:** Model, approval, and sandbox defaults set at the right config level · **Time:** ~10 min · **Level:** intermediate
 
-Codex reads personal defaults from `~/.codex/config.toml` and can read project overrides from `.codex/config.toml` after trust is established.
+Codex reads personal defaults from `~/.codex/config.toml` and can read project overrides from `.codex/config.toml` after trust is established. In scripts, `codex exec` and `codex review` ignore project `.codex/` config in untrusted directories; pass `--trust` only for repos you own.
 
 ```toml
-model = "gpt-6-sol"
+model = "gpt-6.2-sol"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 ```
@@ -76,7 +79,7 @@ sandbox_mode = "workspace-write"
 Use CLI flags for one-off overrides:
 
 ```bash
-codex --model gpt-6-sol --sandbox workspace-write
+codex --model gpt-6.2-sol --sandbox workspace-write
 codex --oss
 ```
 
@@ -138,6 +141,7 @@ Use the generated diff as a proposal, not a final answer. Check for over-broad r
 ### Don't
 
 - ❌ Use `danger-full-access` as a default.
+- ❌ Use `approval_policy = "untrusted"`; it is retired and can stop Codex from starting — use `sandbox_mode = "read-only"` + `approval_policy = "on-request"` instead.
 - ❌ Enable network access just because a package install failed once.
 - ❌ Let Codex edit secrets, credentials, or production deployment config without review.
 - ❌ Mix unrelated issues in one agent task.
@@ -147,6 +151,7 @@ Use the generated diff as a proposal, not a final answer. Check for over-broad r
 
 | Command | Use |
 |---|---|
+| `curl -fsSL https://chatgpt.com/codex/install.sh \| sh` | Install with the official standalone installer. |
 | `npm i -g @openai/codex` | Install the CLI from the official npm package. |
 | `brew install --cask codex` | Install the documented macOS cask. |
 | `codex` | Start Codex in the current repository. |
@@ -174,11 +179,11 @@ After setup, you should have:
 <details>
 <summary>Sources & deeper reading</summary>
 
-- [OpenAI Codex documentation](https://developers.openai.com/codex/)
+- [OpenAI Codex documentation](https://learn.chatgpt.com/docs)
 - [OpenAI Codex GitHub repository](https://github.com/openai/codex)
-- [Codex CLI reference](https://developers.openai.com/codex/cli/reference)
-- [Codex configuration basics](https://developers.openai.com/codex/config-basic)
-- [Codex approvals and security](https://developers.openai.com/codex/agent-approvals-security)
+- [Codex CLI reference](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+- [Codex configuration basics](https://learn.chatgpt.com/docs/config-file/config-basic)
+- [Codex approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security)
 - [Contributor tutorial](https://github.com/luongnv89/awesome-cheatsheets/blob/main/docs/contributing.md)
 - [Related: Claude Code cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/claude-code/claude-code.md)
 - [Related: Pi cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/pi-dev/pi-dev.md)

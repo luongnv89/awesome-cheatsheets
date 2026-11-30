@@ -4,7 +4,7 @@ title: Herdr — Agent Multiplexer Cheatsheet
 category: tool
 subcategory: agent-multiplexer
 summary: Checklist-first path to install Herdr TUI, run multiple coding agents with sidebar state, detach/reattach, connect SSH machines, configure integrations, and automate agents via CLI and plugins.
-last_updated: 2026-11-03
+last_updated: 2026-11-30
 stale_after_days: 90
 upstream_version: "v0.9.5"
 tags: [herdr, agent-multiplexer, terminal, tmux, cli, agents, plugins, remote, ssh]

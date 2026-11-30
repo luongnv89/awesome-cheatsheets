@@ -4,9 +4,9 @@ title: Hermes Agent — Optimization Cheatsheet
 category: tool
 subcategory: autonomous-ai-agent
 summary: Step-by-step path to a high-leverage Hermes Agent install — update channels, diagnose, tune models and compression, memory, skills, gateways and cron, Bot Mode specialist Bots, Kanban orchestration, and ongoing hygiene.
-last_updated: 2026-11-03
+last_updated: 2026-11-30
 stale_after_days: 90
-upstream_version: "v0.22.6"
+upstream_version: "v0.23.5"
 tags: [hermes-agent, nousresearch, autonomous-agent, cli, memory, skills, mcp, kanban, bot-mode]
 status: published
 authors:
@@ -33,7 +33,7 @@ links:
 
 ## Installation
 
-**Desktop (macOS Apple Silicon / Windows):** download the package from the Hermes website — signed DMG on macOS, `.appinstaller` / MSIX (or Microsoft Store) on Windows. It bundles the agent, Python, and dependencies.
+**Desktop (macOS 13+ on Apple Silicon / 64-bit Windows):** download the package from the Hermes website — signed DMG on macOS, `.appinstaller` / MSIX (or Microsoft Store) on Windows. It bundles the agent, Python, and dependencies. Intel Macs and macOS 12 or earlier: use the CLI installer.
 
 **CLI only — Linux / macOS / WSL2:**
 ```bash
@@ -52,7 +52,7 @@ pkg install hermes-agent
 
 **First run — configure providers, memory, and tools:**
 ```bash
-hermes setup           # guided wizard: providers, terminal backend, memory, gateways
+hermes setup           # guided wizard: providers, terminal backend, memory, gateways; offers to import from OpenClaw, Claude Code, Codex CLI, or Cursor
 hermes doctor          # verify install, providers, OAuth, tools, memory
 hermes status          # quick health check
 ```
@@ -92,7 +92,10 @@ New installs land on the **stable** release channel. Built-in terminal backends:
 If anything fails, re-run `hermes setup` and follow the prompts.
 
 > [!NOTE]
-> v0.22 moved several components into the Plugin Catalog (Honcho, Supermemory, Hindsight, Mem0, OpenViking, Holographic, Langfuse, Singularity, `mcp serve` → `mcp-serve`). `hermes update` installs the plugin for a memory provider already named in `memory.provider`; others need `hermes plugins install <PLUGIN_NAME>`.
+> v0.22 moved several components into the Plugin Catalog (Honcho, Supermemory, Hindsight, Mem0, OpenViking, Holographic, Langfuse, Singularity, `mcp serve` → `mcp-serve`). `hermes update` installs the plugin for a memory provider already named in `memory.provider`; others need `hermes plugins install <PLUGIN_NAME>`. MCP clients that launch Hermes as a server must update their command to `mcp-serve`; nothing rewrites it.
+
+> [!WARNING]
+> v0.23.0 removed agent-browser and the ten `browser_*` tools; browser automation is `browser_exec` only. Update prompts, skills, and toolset lists that name the old tools.
 
 **Verify:** `hermes status` reports a healthy install and `hermes doctor` finds no provider or memory issues.
 
@@ -172,11 +175,12 @@ Built-in memory files are injected into the system prompt as a frozen snapshot a
    ```text
    /deploy-staging
    ```
-4. Let the **Curator** maintain agent-created skills (prunes stale ones, consolidates overlaps, archives unused skills after 30 days):
+4. Since v0.23 there are 44 built-in skills; Word, PowerPoint, and Excel merged into one `microsoft-office` skill (old copies stay on disk until removed).
+5. Let the **Curator** maintain agent-created skills (prunes stale ones, consolidates overlaps, archives unused skills after 30 days):
    ```bash
    hermes curator status
    ```
-5. Advanced: the [self-evolution](https://github.com/NousResearch/hermes-agent-self-evolution) module (GEPA/DSPy) optimizes skills from execution traces.
+6. Advanced: the [self-evolution](https://github.com/NousResearch/hermes-agent-self-evolution) module (GEPA/DSPy) optimizes skills from execution traces.
 
 > [!TIP]
 > Skills for *how* (procedures). Memory for *what* (facts). Don't mix.
@@ -196,6 +200,7 @@ Built-in memory files are injected into the system prompt as a frozen snapshot a
    hermes gateway setup
    hermes gateway
    ```
+   Since v0.23 the gateway owns every session; CLI, TUI, and Desktop attach to it as clients.
 6. Schedule a task — schedule first, then prompt:
    ```bash
    hermes cron create "every 1d at 08:00" "Send me a morning briefing" --name "Daily briefing"
@@ -301,6 +306,7 @@ Use Kanban when work has parallel subtasks, dependencies, or role pipelines (e.g
    - Sandbox tool execution (Docker, Modal, Daytona, Vercel Sandbox).
    - Configure secret redaction in logs.
    - Never run as `root`.
+   - Stay current: v0.23.2 fixes GHSA-p22p-9ph6-gmrh (High) for Bot Desktop under docker/ssh terminal backends.
 2. VPS / service-user install: run the source installer **as the intended service user** (its home, config, and launcher must belong to that user), with `~/.local/bin` on that user's `PATH`. For a Linux user service that must survive logout, enable lingering as an administrator:
    ```bash
    sudo loginctl enable-linger <SERVICE_USER>
@@ -311,7 +317,7 @@ Use Kanban when work has parallel subtasks, dependencies, or role pipelines (e.g
    hermes curator status
    hermes doctor
    ```
-5. In long sessions: `/compress` reclaims context; `/verbose` shows tool calls live.
+5. In long sessions: `/compress` reclaims context; `/verbose` shows tool calls live; press Esc twice on an empty prompt to back up to an earlier message and edit/resend or fork.
 6. Moving from another agent? Import its setup:
    ```bash
    hermes migrate
@@ -352,6 +358,7 @@ Use Kanban when work has parallel subtasks, dependencies, or role pipelines (e.g
 | Diagnose / health | `hermes doctor` · `hermes status` |
 | Memory health / provider | `hermes memory status` · `hermes memory setup` |
 | Install a catalog plugin | `hermes plugins install <PLUGIN_NAME>` |
+| Update plugins | `hermes plugins update` (all) · `hermes plugins update <PLUGIN_NAME>` |
 | Model selector | `hermes model` |
 | Browse / resume sessions | `hermes sessions browse` · `hermes -c` |
 | Install a skill | `hermes skills install <SKILL_ID>` |
@@ -365,7 +372,7 @@ Use Kanban when work has parallel subtasks, dependencies, or role pipelines (e.g
 | Message a Bot on another machine | `hermes peer add <PEER> --url <URL> --key <API_SERVER_KEY>` |
 | Bot Screen host check | `hermes computer-use screen status` |
 | Kanban / dashboard | `hermes kanban init` · `hermes dashboard` (http://127.0.0.1:9119) |
-| Desktop in a browser | `hermes webapp` |
+| Desktop in a browser | `hermes webapp` (off by default; enable `webapp.enabled` or Settings → Web Access) |
 | Import another agent | `hermes migrate` |
 | In-chat: usage / insights | `/usage` · `/insights` |
 | In-chat: compress / verbose | `/compress` · `/verbose` |
@@ -410,7 +417,7 @@ Use Kanban when work has parallel subtasks, dependencies, or role pipelines (e.g
 
 ### Version notes
 
-- Release tags switched from dated (`v2026.9.24`) to SemVer at v0.21.6; the v0.22.3–v0.22.6 release notes are abbreviated and point to v0.23.0 for full curated notes.
+- Release tags switched from dated (`v2026.9.24`) to SemVer at v0.21.6; v0.23.0 documents v0.22.1–v0.22.7; v0.23.1–v0.23.5 are abbreviated patch roll-ups whose full notes ship with v0.24.0.
 - `sessions.auto_prune` defaulted to on in v0.22.0 and returned to opt-in in v0.22.3 — check your version.
 - Not covered: Hermes Cloud, Connectors (`hermes connectors`), Hermes Relay, multi-gateway setups, package management (`hermes pm`).
 - "Hermes Bot" names elsewhere: Grok Bot / OpenBot are *other* agents you can import from (`hermes migrate grok-bot`); FlyHermes (hermes-agent.ai) is a third-party paid host, not Nous.
