@@ -6,6 +6,10 @@ This project follows a lightweight changelog for public-facing changes. Dates us
 
 ### Added
 
+- WebMCP support: every page registers `search_cheatsheets`,
+  `list_cheatsheets` and `open_cheatsheet` on `document.modelContext` so
+  AI agents in the browser can search, list and open cheatsheets; see
+  `docs/API.md` (#195).
 - UI SDK tool cheatsheet: install and adapters, the `ui-sdk` agent skill,
   the `definePrimitive` → `createParts` pattern with React and Web
   Components examples and the import for each adapter, a behavior quick

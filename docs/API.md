@@ -113,3 +113,15 @@ pnpm check:no-cdn
 ```
 
 It scans `dist/` for third-party CDN URLs after build. The policy and host list are documented in `docs/contributing.md`.
+
+## WebMCP tools (browser)
+
+Every page registers three [WebMCP](https://webmachinelearning.github.io/webmcp/) tools on `document.modelContext` (falling back to `navigator.modelContext`) so AI agents driving a browser can use the catalog. Browsers without WebMCP skip registration. Definitions live in `src/lib/webmcp.ts`; `src/components/WebMcpTools.astro` registers them on load in both layouts.
+
+| Tool | Input | Returns |
+|---|---|---|
+| `search_cheatsheets` | `query` (string, required), `limit` (1-10, default 5) | Pagefind matches: `title`, absolute `url`, plain-text `excerpt` |
+| `list_cheatsheets` | `category` (optional: `tool`, `mcp`, `concept`, `comparison`) | Published entries from `llms.txt`: `title`, `url`, `summary`, `category`, `last_updated` |
+| `open_cheatsheet` | `slug` (lowercase letters, digits, hyphens) | Navigates the tab to `/awesome-cheatsheets/cheatsheets/<slug>/` |
+
+Results use the MCP content shape (`{ content: [{ type: "text", text }] }`, JSON text); invalid input returns `isError: true`. Check the live site with `curl -s -X POST https://isitagentready.com/api/scan -H 'Content-Type: application/json' -d '{"url":"https://luongnv.com/awesome-cheatsheets/"}'` and read `checks.discovery.webMcp.status`.
