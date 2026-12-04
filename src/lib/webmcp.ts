@@ -87,9 +87,19 @@ function fail(message: string): ToolResult {
   return { content: [{ type: "text", text: message }], isError: true };
 }
 
-/** Pagefind excerpts carry `<mark>` highlighting; agents get plain text. */
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#x27": "'", nbsp: " " };
+
+/**
+ * Pagefind excerpts are entity-escaped HTML with `<mark>` highlighting;
+ * agents get plain text. Entities decode after tags are removed, so an
+ * escaped `&lt;tag&gt;` in a code snippet survives as literal text.
+ */
 export function stripTags(html: string): string {
-  return html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  return html
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(amp|lt|gt|quot|#39|#x27|nbsp);/g, (_, name: string) => ENTITIES[name] ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** Parse the `- [Title](url): summary (updated YYYY-MM-DD)` lines of llms.txt. */
@@ -177,7 +187,9 @@ export function createSiteTools(deps: SiteToolDeps): WebMcpTool[] {
       }
       try {
         const text = await deps.fetchText(absolute(`${base}llms.txt`));
-        const entries = parseLlmsTxt(text).filter((e) => category === undefined || e.category === category);
+        const entries = parseLlmsTxt(text)
+          .filter((e) => category === undefined || e.category === category)
+          .sort((a, b) => b.last_updated.localeCompare(a.last_updated));
         return ok({ count: entries.length, cheatsheets: entries });
       } catch {
         return fail("Catalog index unavailable.");

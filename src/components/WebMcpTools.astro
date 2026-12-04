@@ -17,8 +17,14 @@
     const tools = createSiteTools({
       origin: window.location.origin,
       baseUrl,
+      // Cache the import, but drop a failed one so the next search retries.
       loadPagefind: () =>
-        (pagefind ??= import(/* @vite-ignore */ `${baseUrl}pagefind/pagefind.js`) as Promise<PagefindRuntime>),
+        (pagefind ??= (import(/* @vite-ignore */ `${baseUrl}pagefind/pagefind.js`) as Promise<PagefindRuntime>).catch(
+          (err: unknown) => {
+            pagefind = null;
+            throw err;
+          },
+        )),
       fetchText: async (url) => {
         const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);

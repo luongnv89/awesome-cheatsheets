@@ -71,6 +71,10 @@ describe("stripTags", () => {
   it("drops markup and collapses whitespace", () => {
     expect(stripTags("a <mark>b</mark>\n  c")).toBe("a b c");
   });
+
+  it("decodes entities after removing tags, keeping escaped markup as text", () => {
+    expect(stripTags("&lt;div&gt; &amp;&amp; &quot;x&quot; &#39;y&#39; <mark>z</mark>")).toBe(`<div> && "x" 'y' z`);
+  });
 });
 
 describe("createSiteTools", () => {
@@ -111,7 +115,12 @@ describe("createSiteTools", () => {
   it("list reads llms.txt under the base path and filters by category", async () => {
     const d = deps();
     const list = tool(createSiteTools(d), "list_cheatsheets");
-    expect(payload(await list.execute({})).count).toBe(2);
+    const all = payload(await list.execute({}));
+    expect(all.count).toBe(2);
+    expect(all.cheatsheets.map((e: { last_updated: string }) => e.last_updated)).toEqual(["2026-11-20", "2026-11-01"]);
+    const reordered = deps({ fetchText: async () => LLMS.replace("2026-11-01", "2026-12-01") });
+    const newest = payload(await tool(createSiteTools(reordered), "list_cheatsheets").execute({}));
+    expect(newest.cheatsheets.map((e: { title: string }) => e.title)).toEqual(["MCP", "Claude Code"]);
     expect(d.fetchText).toHaveBeenCalledWith("https://luongnv.com/awesome-cheatsheets/llms.txt");
     const mcpOnly = payload(await list.execute({ category: "mcp" }));
     expect(mcpOnly.cheatsheets.map((e: { title: string }) => e.title)).toEqual(["MCP"]);
