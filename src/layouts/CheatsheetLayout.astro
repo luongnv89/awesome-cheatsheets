@@ -23,6 +23,7 @@ import '../styles/base.css';
 import '../styles/chrome.css';
 import '../styles/cheatsheet.css';
 import ConsentManager from '../components/ConsentManager.astro';
+import WebMcpTools from '../components/WebMcpTools.astro';
 import SecurityHeaders from '../components/SecurityHeaders.astro';
 import ShareButtons from '../components/ShareButtons.astro';
 import SiteHeader from '../components/SiteHeader.astro';
@@ -197,6 +198,7 @@ const breadcrumbJsonLd = {
     <script type="application/ld+json" set:html={jsonLdScript(breadcrumbJsonLd)} />
 
     <ConsentManager />
+    <WebMcpTools />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>

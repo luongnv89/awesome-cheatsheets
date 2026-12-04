@@ -1,0 +1,40 @@
+---
+/**
+ * Registers the site's WebMCP tools (issue #195) on every page so AI agents
+ * driving a browser can search, list and open cheatsheets. The logic and
+ * tool definitions live in `src/lib/webmcp.ts`; this component only wires
+ * them to the browser. Browsers without WebMCP skip it silently.
+ */
+---
+
+<script>
+  import { createSiteTools, getModelContext, registerTools, type PagefindRuntime } from "../lib/webmcp";
+
+  const ctx = getModelContext(document, navigator);
+  if (ctx) {
+    const baseUrl = (import.meta.env.BASE_URL || "/").replace(/\/$/, "") + "/";
+    let pagefind: Promise<PagefindRuntime> | null = null;
+    const tools = createSiteTools({
+      origin: window.location.origin,
+      baseUrl,
+      loadPagefind: () =>
+        (pagefind ??= import(/* @vite-ignore */ `${baseUrl}pagefind/pagefind.js`) as Promise<PagefindRuntime>),
+      fetchText: async (url) => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.text();
+      },
+      navigate: (url) => window.location.assign(url),
+    });
+    // Unregister on page teardown; a page restored from the bfcache does not
+    // re-run this script, so register again on a persisted pageshow.
+    let controller = new AbortController();
+    registerTools(ctx, tools, controller.signal);
+    window.addEventListener("pagehide", () => controller.abort());
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      controller = new AbortController();
+      registerTools(ctx, tools, controller.signal);
+    });
+  }
+</script>
