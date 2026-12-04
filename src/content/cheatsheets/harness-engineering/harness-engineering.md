@@ -4,7 +4,7 @@ title: Harness Engineering — Coding Agent Operations Cheatsheet
 category: concept
 subcategory: agent-operations
 summary: "Practical guide to harness engineering: design the context, tools, feedback loops, evaluations, and operating controls that make coding agents reliable."
-last_updated: 2026-09-25
+last_updated: 2026-11-30
 stale_after_days: 120
 tags: [harness-engineering, agents, evaluations, context, feedback-loops, operations]
 status: published
@@ -12,9 +12,10 @@ authors:
   - name: luongnv89
 links:
   homepage: https://openai.com/index/harness-engineering/
-  anthropic-harnesses: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
+  anthropic-harnesses: https://www.anthropic.com/research/effective-harnesses-for-long-running-agents
   langchain-agent-harness: https://www.langchain.com/blog/the-anatomy-of-an-agent-harness
   martin-fowler: https://martinfowler.com/articles/harness-engineering.html
+  anthropic-memory: https://www.anthropic.com/research/components-of-agent-memory
 ---
 
 # Harness Engineering — Coding Agent Operations Cheatsheet
@@ -101,6 +102,8 @@ Use durable artifacts for facts that should survive sessions:
 | Eval fixtures | Inputs and expected outputs for recurring tasks. |
 | Handoff notes | What changed, what failed, and what remains. |
 
+Memory is knowledge the agent carries between sessions as readable files, distinct from compaction summaries inside one session. Periodically consolidate logs and handoff notes into durable notes and remove stale entries.
+
 **Verify:** Each artifact type in the table exists and is being updated — rules, decisions, fixtures, handoffs.
 
 ### Step 5 — Measure the harness, not just the model
@@ -163,7 +166,9 @@ After setup, you should have:
 <summary>Sources & deeper reading</summary>
 
 - [OpenAI: Harness engineering](https://openai.com/index/harness-engineering/)
-- [Anthropic: Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
+- [Anthropic: Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)
+- [Anthropic: The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory)
+- [Claude Code: How Claude Code works (the agentic harness)](https://code.claude.com/docs/en/how-claude-code-works)
 - [LangChain: The anatomy of an agent harness](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness)
 - [Martin Fowler: Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html)
 - [Contributor tutorial](https://github.com/luongnv89/awesome-cheatsheets/blob/main/docs/contributing.md)

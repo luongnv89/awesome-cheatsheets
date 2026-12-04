@@ -4,15 +4,15 @@ title: ASM — Agent Skill Manager Cheatsheet
 category: tool
 subcategory: skill-manager
 summary: Checklist-first guide to install, audit, organize, evaluate, develop, and publish portable AI agent skills with agent-skill-manager, the universal TUI and CLI for skill workflows.
-last_updated: 2026-09-25
+last_updated: 2026-11-30
 stale_after_days: 90
-upstream_version: "asm v2.20.1"
+upstream_version: "asm v2.24.0"
 tags: [asm, agent-skill-manager, skills, cli, tui, security, eval, registry, bundles]
 status: published
 authors:
   - name: luongnv89
 links:
-  homepage: https://luongnv.com/asm/
+  homepage: https://asm.luongnv.com/
   repo: https://github.com/luongnv89/asm
   npm: https://registry.npmjs.org/agent-skill-manager
 ---
@@ -33,7 +33,7 @@ asm --version
 Official one-liner install:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/luongnv89/agent-skill-manager/main/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/luongnv89/asm/main/install.sh | bash
 asm --version
 ```
 
@@ -74,9 +74,13 @@ asm list --compact
 asm list --group-by tool
 asm list --limit 20
 asm search "code review" --json
+asm search revew --fuzzy
+asm search "review pull requests" --root ~/projects
 ```
 
-Use the TUI (`asm`) for exploration and the CLI for repeatable commands.
+`--fuzzy` matches installed skills by partial or misspelled names and description keywords; `--root <dir>` adds project-local installs up to five levels deep (otherwise only global dirs are searched).
+
+Use the TUI (`asm`) for exploration and the CLI for repeatable commands. In the Global and Project tabs, library skills not installed in that scope show as dimmed `·` rows; press `l` to symlink one into a chosen tool.
 
 **Verify:** `asm list` returns your installed skills and `asm stats` prints counts per scope.
 
@@ -84,7 +88,7 @@ Use the TUI (`asm`) for exploration and the CLI for repeatable commands.
 
 **Goal:** Providers and scopes set so commands hit only the agents you use · **Time:** ~10 min · **Level:** beginner
 
-ASM ships with 18 built-in providers enabled by default, including Claude Code, Codex, OpenClaw, Agents, Cursor, Windsurf, Cline, Roo Code, Continue, GitHub Copilot, Aider, OpenCode, Zed, Augment, Amp, Gemini CLI, Google Antigravity, and Hermes.
+ASM supports 21 providers: a generic Agents provider (supported by most harnesses except Claude Code), Claude Code, Pi, OpenCode, Codex, Oh My Pi, Grok CLI, Hermes, OpenClaw, Cursor, GitHub Copilot, Windsurf, Google Antigravity, Gemini CLI, Cline, Roo Code, Continue, Aider, Zed, Augment, and Amp. Disable any via `asm config edit`.
 
 Open the config when you want to disable providers or add custom paths:
 
@@ -140,6 +144,8 @@ Preview risk before install when you do not fully trust the source:
 asm audit security github:user/repo
 asm install github:user/repo -p claude --yes --json
 ```
+
+Since v2.24.0, `asm install` never runs install scripts from a skill's `scripts/` dependencies and refuses Git dependencies. If a trusted skill needs native builds, run `npm rebuild` in its `scripts/` folder.
 
 **Verify:** `asm list` shows the newly installed skill, and `asm audit security` reported no blockers for untrusted sources.
 
@@ -268,12 +274,15 @@ Use bundles when a workflow needs a curated set of skills:
 ```bash
 asm bundle list --predefined
 asm bundle install frontend-dev
+asm bundle install content-team
 asm bundle install ./my-bundle.json
 asm bundle create my-workflow
 asm bundle export my-workflow ./my-workflow.json
 asm bundle show my-workflow
 asm bundle remove my-workflow
 ```
+
+`content-team` installs 23 skills for research, writing, visuals, video, sound, and publishing; several call external services (ElevenLabs, Postiz), so configure approvals before an agent schedules or posts.
 
 **Verify:** `asm publish --dry-run ./my-skill` completes its validation pipeline without errors.
 
@@ -320,7 +329,7 @@ asm eval --help
 | Goal | Command |
 |---|---|
 | Install | `npm install -g agent-skill-manager` |
-| One-liner install | `curl -sSL https://raw.githubusercontent.com/luongnv89/agent-skill-manager/main/install.sh \| bash` |
+| One-liner install | `curl -sSL https://raw.githubusercontent.com/luongnv89/asm/main/install.sh \| bash` |
 | Launch TUI | `asm` |
 | Version | `asm --version` |
 | Health check | `asm doctor` |
@@ -370,7 +379,7 @@ asm eval --help
 
 ### Official sources
 
-- [ASM web catalog](https://luongnv.com/asm/)
+- [ASM web catalog](https://asm.luongnv.com/)
 - [ASM GitHub repository](https://github.com/luongnv89/asm)
 - npm package: `agent-skill-manager` (npmjs.com may return bot-protection HTTP 403 to link checkers; install with `npm install -g agent-skill-manager`)
 - [ASM Registry](https://github.com/luongnv89/asm-registry)

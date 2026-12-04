@@ -4,15 +4,15 @@ title: Droid — AI Coding Agent Cheatsheet
 category: tool
 subcategory: coding-agent
 summary: "Set up and operate Droid, Factory's terminal-native AI coding agent: install the CLI, run reviewable sessions, tune autonomy and Spec Mode, teach it your repo with AGENTS.md, skills, and custom droids, extend it with MCP and hooks, and automate work with headless droid exec and Missions."
-last_updated: 2026-10-03
+last_updated: 2026-11-30
 stale_after_days: 90
-upstream_version: "v0.231.x (October 2026)"
+upstream_version: "v1.21.x (November 2026)"
 tags: [droid, factory, coding-agent, cli, autonomy, spec-mode, agents-md, skills, mcp, droid-exec]
 status: published
 authors:
   - name: luongnv89
 links:
-  homepage: https://factory.ai
+  homepage: https://factory.com
   docs: https://docs.factory.com
   quickstart: https://docs.factory.com/droid-cli/quickstart
   changelog: https://docs.factory.com/changelog/release-notes
@@ -63,6 +63,12 @@ The first launch opens the full-screen TUI and asks you to sign in via the brows
 
 ```bash
 droid -v
+```
+
+If something looks wrong (auth, proxy, certificates, MCP servers, duplicate installs on PATH), run the built-in diagnostics:
+
+```bash
+droid doctor
 ```
 
 For headless or CI runs, authenticate with an API key instead of a browser session:
@@ -154,7 +160,7 @@ export FACTORY_API_KEY=fk-...
    droid rules check --command 'git push origin main'
    ```
 
-6. Switch models mid-session with `/model` or `Ctrl` + `N`. Custom BYOK models live under `customModels` in the same file (see Reference).
+6. Switch models mid-session with `/model`. Custom BYOK models live under `customModels` in the same file (see Reference).
 
 **Verify:** `droid rules check` exits 0 and prints the policy decision for the command you previewed.
 
@@ -318,9 +324,9 @@ export FACTORY_API_KEY=fk-...
    droid exec --mission --auto high "coordinate the migration"
    ```
 
-2. Plan first: Missions break the goal into features and milestones, pull in skills, and require plan approval before Mission Control starts. They need High autonomy (or `--skip-permissions-unsafe`) and a repo at Agent Readiness Level 4+ with a scriptable way to exercise the app (`/readiness-report`, then `/readiness-fix`).
-3. Keep sessions reachable anywhere: `cloudSessionSync` (default `true`) mirrors CLI sessions to the web app, and `droid --resume` picks a session back up locally.
-4. Register this machine as a Bring-Your-Own-Machine computer for persistent remote compute:
+2. Plan first: Missions break the goal into features and milestones, pull in skills, and require plan approval before Mission Control starts. Headless Missions (`droid exec --mission`) need `--auto high` (or `--skip-permissions-unsafe`); every Mission needs a repo at Agent Readiness Level 4+ with a scriptable way to exercise the app (`/readiness-report`, then `/readiness-fix`).
+3. Keep sessions reachable anywhere: `cloudSessionSync` (default `true`) mirrors CLI sessions to the web app, and `droid --resume` picks a session back up locally. On non-Enterprise plans session contents sync can no longer be turned off; on Enterprise the org setting overrides `cloudSessionSync`.
+4. Register this machine for Remote Control so you can reach it from the Factory app and web:
 
    ```bash
    droid computer register laptop
@@ -375,12 +381,14 @@ export FACTORY_API_KEY=fk-...
 | `droid mcp list` | Show MCP server status. |
 | `droid plugin install <PLUGIN>` | Install a plugin. |
 | `droid update --check` | Check for a CLI update without installing. |
-| `droid computer register <NAME>` | Register this machine as a BYOM computer. |
+| `droid computer register <NAME>` | Register this machine for Remote Control (`droid computer list --human` to see computers). |
+| `droid doctor` | Diagnose config, connectivity, certificate, proxy, auth, and daemon issues. |
+| `droid mcp auth` | Sign in to every MCP server that needs authentication. |
 
 | In-session command / key | Use |
 |---|---|
 | `/settings` | Configure behavior, models, autonomy, output style. |
-| `/model` | Switch models mid-session (also `Ctrl` + `N`). |
+| `/model` | Switch models mid-session. |
 | `/review` | Start the local code review workflow. |
 | `/sessions` · `/fork` | List sessions / copy the current session. |
 | `/skills` · `/droids` · `/hooks` · `/mcp` | Manage skills, subagents, hooks, MCP servers. |
@@ -421,7 +429,7 @@ Community sources & tips:
 - [Factory Droid tutorial: Missions, skills, agents](https://sidbharath.com/blog/factory-ai-guide/) — Sid Bharath; pragmatic workflows: start with a read-only repo audit, keep AGENTS.md sharp, narrow the MCP surface
 - [Factory Droid: review and setup guide](https://www.developersdigest.tech/blog/factory-droid-review-setup-2026) — Developers Digest; setup, model routing, and BYOK notes
 
-Omitted areas (see docs): Factory App and web/mobile surfaces, Software Factory automations (triage, code review CI, QA, wiki, incident response), remote delegations (Slack/Linear/Jira), Python/TypeScript SDKs and REST API, enterprise deployment/SSO/telemetry, Droid Computers deep dive, image generation, output styles.
+Omitted areas (see docs): Factory App and web/mobile surfaces, Software Factory automations (triage, code review CI, QA, wiki, incident response), remote delegations (Slack/Linear/Jira), Python/TypeScript SDKs and REST API, enterprise deployment/SSO/telemetry, Droid Computers deep dive, Environments (replacing deprecated Cloud Templates), Workstreams, image generation, output styles.
 
 - [Related: Claude Code cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/claude-code/claude-code.md)
 - [Related: Codex cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/codex/codex.md)

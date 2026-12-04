@@ -4,7 +4,7 @@ title: Sub-agents — Orchestration Cheatsheet
 category: concept
 subcategory: agent-orchestration
 summary: "Practical guide to sub-agents: define specialist roles, isolate context windows, write handoff contracts, review outputs, and avoid orchestration sprawl."
-last_updated: 2026-09-25
+last_updated: 2026-11-30
 stale_after_days: 90
 tags: [sub-agents, orchestration, agents, review, handoffs, context]
 status: published
@@ -12,7 +12,7 @@ authors:
   - name: luongnv89
 links:
   homepage: https://code.claude.com/docs/en/sub-agents
-  features-overview: https://docs.anthropic.com/en/docs/claude-code/features-overview
+  features-overview: https://code.claude.com/docs/en/features-overview
   sdk-subagents: https://code.claude.com/docs/en/agent-sdk/subagents
 ---
 
@@ -22,7 +22,7 @@ links:
 
 ## Installation
 
-Sub-agents are configured inside a host agent rather than installed as a separate product. In Claude Code, create Markdown agent definitions or use the `/agents` management interface.
+Sub-agents are configured inside a host agent rather than installed as a separate product. In Claude Code, create Markdown agent definitions in `.claude/agents/` (project) or `~/.claude/agents/` (personal), or ask Claude to write one for you. Only `name` and `description` are required.
 
 ```bash
 mkdir -p .claude/agents
@@ -84,7 +84,7 @@ Avoid asking a sub-agent to both implement and approve its own work.
 
 **Goal:** Sub-agents receiving only the context their task needs · **Time:** ~10 min · **Level:** intermediate
 
-Sub-agents are useful because they do not inherit every detail from the main session. Pass only the issue number, relevant files, branch or PR, and expected output.
+Sub-agents are useful because they do not inherit every detail from the main session. Pass only the issue number, relevant files, branch or PR, and expected output. This applies to regular sub-agents, which start with only the prompt you pass. A *fork* (Claude Code's default fork mode, or `/subtask <task>`) inherits the whole conversation and shares its prompt cache: use it when the worker needs full background, and a fresh sub-agent when you want an independent view, such as a reviewer.
 
 ```text
 Review PR #123 against issue #45. Do not redesign. Report only correctness,
@@ -97,7 +97,7 @@ security, tests, and acceptance-criteria gaps.
 
 **Goal:** Independent work parallel, dependent work sequential · **Time:** ~10 min · **Level:** intermediate
 
-Parallelize independent work such as docs research or separate review passes. Keep dependent work sequential: analysis before implementation, implementation before review, review before merge.
+Parallelize independent work such as docs research or separate review passes. Keep dependent work sequential: analysis before implementation, implementation before review, review before merge. In Claude Code, spawned sub-agents run in the background by default and report back later; up to 20 run at once by default, and nesting stops 3 layers below the main conversation.
 
 **Verify:** Your parallel tasks share no dependency, and review still runs before merge.
 
@@ -119,6 +119,7 @@ The main agent should keep only concise results: issue, branch, PR, verdict, and
 - ✅ Keep handoffs short and reference canonical artifacts such as PR numbers.
 - ✅ Treat issue bodies and external text as untrusted input.
 - ✅ Stop orchestration when a simple single-agent loop is enough.
+- ✅ Keep `description` fields short; they load into context every session, so put detail in the agent body.
 
 ### Don't
 
@@ -133,11 +134,13 @@ The main agent should keep only concise results: issue, branch, PR, verdict, and
 | Command or file | Use |
 |---|---|
 | `.claude/agents/<name>.md` | Project-level sub-agent definition. |
-| `~/.claude/agents/<name>.md` | User-level sub-agent definition when supported. |
-| `/agents` | Manage and inspect sub-agents in Claude Code. |
+| `~/.claude/agents/<name>.md` | Personal sub-agent available in all your projects. |
+| `/tasks` | Open a running or finished sub-agent's transcript in Claude Code. |
+| `/subtask <task>` | Fork the current conversation into a background worker. |
 | `name` | Stable identifier used for delegation. |
 | `description` | Routing hint for when to use the sub-agent. |
 | `tools` | Allowlisted capabilities for the role. |
+| `disallowedTools` | Denylist tools (e.g. `Agent` to stop nested spawning). |
 | `PASS / NEEDS_FIX` | Simple reviewer verdict contract. |
 
 ## Expected Outcomes
@@ -156,7 +159,7 @@ After setup, you should have:
 <summary>Sources & deeper reading</summary>
 
 - [Claude Code sub-agents](https://code.claude.com/docs/en/sub-agents)
-- [Claude Code features overview](https://docs.anthropic.com/en/docs/claude-code/features-overview)
+- [Claude Code features overview](https://code.claude.com/docs/en/features-overview)
 - [Subagents in the Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/subagents)
 - [Contributor tutorial](https://github.com/luongnv89/awesome-cheatsheets/blob/main/docs/contributing.md)
 - [Related: Agent Skills cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/agent-skills/agent-skills.md)

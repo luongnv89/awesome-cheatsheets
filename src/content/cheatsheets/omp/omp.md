@@ -4,9 +4,9 @@ title: Oh My Pi (omp) — Coding Agent Cheatsheet
 category: tool
 subcategory: coding-agent
 summary: Install omp, sign in, replace the default yolo approval mode, then run bounded sessions with plan mode, model roles, project instructions, skills, and subagents.
-last_updated: 2026-09-24
+last_updated: 2026-11-30
 stale_after_days: 90
-upstream_version: "docs as of 2026-09-24"
+upstream_version: "v19.3.0"
 tags: [omp, oh-my-pi, coding-agent, cli, terminal, providers, sessions, skills]
 status: published
 authors:
@@ -56,6 +56,7 @@ links:
 
 **Goal:** Signed in, a default model picked, and one bounded task completed · **Time:** ~15 min · **Level:** beginner
 
+- [ ] Upgrading to v19.3+? On first launch, accept the prompt to migrate settings previously inherited from other agents to `~/.omp/agent`; omp no longer reads Gemini CLI, Copilot, Cursor, Windsurf, VS Code, or Cline config automatically.
 - [ ] On first launch, stay on the Sign in tab, pick a provider, and finish the browser login. Sign in to more than one provider if you need them. Press Esc when you are done.
 - [ ] If you already exported an API key, press Esc to leave the provider step. Example for one terminal:
 
@@ -188,9 +189,9 @@ links:
 
 **Goal:** Sessions recovered and common issues diagnosed · **Time:** ~15 min · **Level:** intermediate
 
-- [ ] After a disconnect, return to the project and run `omp -c`. If that is the wrong session, run `omp -r` and search. Completed entries survive. An in-flight tail may not.
+- [ ] After a disconnect, return to the project and run `omp -c` (it picks the newest session no other running omp process has open). If that is the wrong session, run `omp -r` and search. After a crash, `omp --restore <session>` resumes and continues what the last process left unfinished.
 - [ ] If keystrokes move a list, a picker has focus. Press Esc. If the display is garbled, press Alt+L. If you forgot a chord, run `/hotkeys`.
-- [ ] If a provider is missing, check credentials and `omp config get disabledProviders`, then `omp models refresh`. A project `disabledProviders` array replaces the global one.
+- [ ] If a provider is missing, check credentials and `omp config get disabledProviders`, then `omp models refresh`. A project `disabledProviders` array replaces the global one. Google Antigravity and Gemini CLI OAuth logins were removed in v19.x; use a Gemini API key or Vertex AI.
 - [ ] If a setting seems ignored, run `omp config get <key>` from the launch directory. A later `--config`, flag, or environment override can win. `omp config set` never writes `.omp/config.yml`. Restart after editing YAML outside `/settings`.
 - [ ] Treat `~/.omp/agent/sessions/` as sensitive. It can hold prompts, source, tool output, and secrets. Use `omp --no-session` only when you accept that the run cannot be resumed. HTML export and `/share` links are readable by anyone who has the file or the full link.
 - [ ] Use `omp --profile <name>` when auth, sessions, and settings must stay separate. Resume only sees the active profile.
@@ -200,10 +201,10 @@ links:
 ## Best Practices
 
 - [ ] Bound the task and name the check. Review the diff and the verification result before the next prompt.
-- [ ] Keep `write` or `always-ask` for repos you do not fully trust. `yolo`, `--yolo`, and `--auto-approve` skip ordinary tier prompts. They do not beat a `deny` rule, a provider safety check, or the operating system.
+- [ ] Keep `write` or `always-ask` for repos you do not fully trust. `yolo`, `--yolo`, and `--auto-approve` skip ordinary tier prompts. They do not beat a `deny` rule, a provider safety check, or the operating system. List sensitive paths in `tools.restrictedFolders` to force a prompt even under `yolo`.
 - [ ] Plan before migrations and multi-file design. Stay in ordinary mode for a one-file change.
 - [ ] Pin `smol` to a cheap model and `slow` or `plan` to a stronger one only after `omp models` shows those selectors. A fallback chain recovers from provider failure. It does not judge answer quality.
-- [ ] Keep secrets out of committed `.omp/config.yml` and `mcp.json`. Stored logins normally live in `~/.omp/agent/agent.db`.
+- [ ] Keep secrets out of committed `.omp/config.yml` and `mcp.json`. Stored logins normally live in `~/.omp/agent/agent.db`; set `auth.encrypt` to encrypt them with the OS credential vault.
 - [ ] Give subagents file-disjoint ownership. Turn on isolation before parallel edits. Stop a worker in Agent Hub with `x` when it leaves its assignment.
 - [ ] Prefer a language-server rename over a text replace when a symbol has many references. Install the server first, or omp will not invent a semantic edit.
 - [ ] Load standing rules from a short `AGENTS.md`. Use a skill when the playbook should load only for a matching task.
@@ -225,7 +226,7 @@ omp --no-session
 omp --profile work
 
 # One-shot and safety
-omp -p "Summarize this project"
+omp -p "Summarize this project"   # waits for background jobs; async.printWake: false for single-shot
 omp --approval-mode write
 omp --approval-mode always-ask
 omp --model provider/model-id
@@ -243,7 +244,7 @@ omp models refresh
 
 **In session:** `/login` · `/model` · `/switch` · `/plan` · `/plan-review` · `/context` · `/compact` · `/shake` · `/handoff` · `/resume` · `/new` · `/fork` · `/tree` · `/extensions` · `/mcp list` · `/settings` · `/hotkeys` · `/exit`
 
-**Keys:** Enter send or steer · Ctrl+O expand a card · Esc interrupt · Ctrl+D exit · Ctrl+P cycle roles · Alt+M model hub · Alt+A Agent Hub · Alt+R retry · Alt+L repaint
+**Keys:** Enter send or steer · Ctrl+O expand a card · Esc interrupt · Ctrl+D exit · Ctrl+P cycle roles · Alt+P quick model switcher · Alt+M model hub · Alt+A Agent Hub · Alt+R retry · Alt+L repaint
 
 ## Expected Outcomes
 

@@ -4,9 +4,9 @@ title: UI SDK — Agent-Built UI Behaviors Cheatsheet
 category: tool
 subcategory: ui-library
 summary: "Practical path through UI SDK (vercel-labs/ui), a beta library of headless UI behaviors for agents: install an adapter, add the ui-sdk agent skill, read the definePrimitive → createParts pattern in five frameworks, and expose components to agents with createAgent and WebMCP."
-last_updated: 2026-11-14
+last_updated: 2026-11-30
 stale_after_days: 60
-upstream_version: "0.1.0-beta.2 (npm beta tag)"
+upstream_version: "0.1.0-beta.20"
 tags: [ui-sdk, vercel, headless-ui, accessibility, react, vue, svelte, solid, web-components, agent-skills, webmcp]
 status: published
 authors:
@@ -21,14 +21,14 @@ links:
 
 # UI SDK — Agent-Built UI Behaviors Cheatsheet
 
-**One-line:** UI SDK is Vercel Labs' Apache-2.0 "library of behaviors for agents to build the next generation of user interfaces": keyboard navigation, focus, selection, dismissal, popups, drag and drop and their ARIA live in `@ui-sdk/core`, with adapters for React, Vue, Svelte, Solid and Web Components.
+**One-line:** UI SDK is Vercel Labs' Apache-2.0 "library of behaviors for agents to build and drive the next generation of user interfaces": keyboard navigation, focus, selection, dismissal, popups, drag and drop and their ARIA live in `@ui-sdk/core`, with adapters for React, Vue, Svelte, Solid and Web Components.
 
 > [!WARNING]
 > **UI SDK is in beta.** It is subject to the [Vercel beta terms](https://vercel.com/docs/release-phases/public-beta-agreement), and "the framework, APIs, documentation, and behavior may change before general availability" ([README → Beta terms](https://github.com/vercel-labs/ui#beta-terms)). Pin versions and re-check the docs before you upgrade.
 
 ## Prerequisites
 
-- [ ] A supported framework version ([React](https://ui-sdk.dev/docs/react/installation), [Vue](https://ui-sdk.dev/docs/vue/installation), [Svelte](https://ui-sdk.dev/docs/svelte/installation), [Solid](https://ui-sdk.dev/docs/solid/installation), [Web Components](https://ui-sdk.dev/docs/web-components/installation)): React and React DOM 19+ (plus `@types/react` 19.2.10+ with TypeScript), Vue 3.5+, Svelte 5.33+, or Solid 2 (`solid-js` and `@solidjs/web` from `2.0.0-rc.14`, below 3; Solid 1 isn't supported)
+- [ ] A supported framework version ([React](https://ui-sdk.dev/docs/react/installation), [Vue](https://ui-sdk.dev/docs/vue/installation), [Svelte](https://ui-sdk.dev/docs/svelte/installation), [Solid](https://ui-sdk.dev/docs/solid/installation), [Web Components](https://ui-sdk.dev/docs/web-components/installation)): React and React DOM 19+ (plus `@types/react` 19.2.10+ with TypeScript), Vue 3.5+, Svelte 5.33+, or Solid 2 (`solid-js` and `@solidjs/web` 2.0.0 or newer, below 3; Solid 1 isn't supported). Nuxt 4+ apps also add the Vue module
 - [ ] For Web Components: an app that supports custom elements (the docs' examples use a bundler such as Vite to resolve package imports)
 - [ ] A coding agent; skills support is optional, because the skill also ships inside `@ui-sdk/core`
 
@@ -40,16 +40,16 @@ Install core and the adapter for your framework ([README → Install](https://gi
 npm install @ui-sdk/react @ui-sdk/core
 ```
 
-For other frameworks, swap `@ui-sdk/react` for `@ui-sdk/vue`, `@ui-sdk/svelte`, `@ui-sdk/solid` or `@ui-sdk/web`. `@ui-sdk/core` is a peer dependency of every adapter: install both so your components and helpers share one copy of the core.
+For other frameworks, swap `@ui-sdk/react` for `@ui-sdk/vue`, `@ui-sdk/svelte`, `@ui-sdk/solid` or `@ui-sdk/web`. `@ui-sdk/core` is a peer dependency of every adapter: install both so your components and helpers share one copy of the core. In a Nuxt 4+ app, also add `"@ui-sdk/vue"` to `modules` in `nuxt.config.ts`; it auto-imports every part (optionally prefixed with `uiSdk: { prefix: "U" }`) ([Vue → Use with Nuxt](https://ui-sdk.dev/docs/vue/installation#use-with-nuxt)). With Solid and Vite, add `optimizeDeps: { exclude: ["@ui-sdk/core"] }` so `@ui-sdk/solid` and your app share one core ([Solid installation](https://ui-sdk.dev/docs/solid/installation)).
 
 Then give your agent the UI SDK skill:
 
 ```bash
-npx skills add vercel-labs/ui --skill ui-sdk
+npx skills@latest add vercel-labs/ui --skill ui-sdk
 ```
 
 > [!NOTE]
-> On 2026-11-14 the npm `latest` tag of every `@ui-sdk/*` package points to `0.1.0-beta.1` and the `beta` tag to `0.1.0-beta.2` (the version in the repo's `package.json` files), so a plain `npm install` gets beta.1. Everything on this sheet works on beta.1 as well. Check [`@ui-sdk/core` on npm](https://www.npmjs.com/package/@ui-sdk/core) for the current tags.
+> On 2026-11-30 both the `latest` and `beta` npm tags of every `@ui-sdk/*` package point to `0.1.0-beta.20`, so a plain `npm install` gets the newest beta. Releases ship every few days; check [`@ui-sdk/core` on npm](https://www.npmjs.com/package/@ui-sdk/core) for the current tags.
 
 For an optional default look, import the stylesheet once. In React that's the top of `app/layout.tsx` (Next.js) or `main.tsx` (Vite); other frameworks and Tailwind setups are on each [installation page](https://ui-sdk.dev/docs/react/installation):
 
@@ -67,9 +67,9 @@ import "@ui-sdk/core/web.css"
    ```text
    Set up ui-sdk in this React project. It needs React 19 or newer.
 
-   1. Install @ui-sdk/react and @ui-sdk/core with the project's package manager.
+   1. Install @ui-sdk/react and @ui-sdk/core with the project's package manager. If a release-age policy blocks the install, stop and ask me instead of changing it.
    2. Add a note to AGENTS.md, creating it if needed: before using ui-sdk, follow the ui-sdk skill if it's installed, and read node_modules/@ui-sdk/react/docs/llms.txt. To build a new component, also search node_modules/@ui-sdk/react/docs/core.md by heading, and read rendering.md next to it.
-   3. If you support skills, run: npx skills add vercel-labs/ui --skill ui-sdk
+   3. If you support skills, run: npx skills@latest add vercel-labs/ui --skill ui-sdk
    ```
    The official prompt repeats the Installation steps for an agent starting from scratch.
 2. Know what the docs prompt relies on: each adapter package ships Markdown docs for the installed version. `docs/llms.txt` is the index, `docs/core.md` covers the behaviors, and `docs/rendering.md` explains rendering in your framework ([Build with an Agent](https://ui-sdk.dev/docs/agents/build-with-an-agent)). The skill warns that `core.md` is over 300 KB, so search it by heading ([`SKILL.md`](https://github.com/vercel-labs/ui/blob/main/packages/core/skills/ui-sdk/SKILL.md)).
@@ -90,7 +90,7 @@ import "@ui-sdk/core/web.css"
 
 1. If you skipped it during Installation, install the skill. The repo's [`skills.sh.json`](https://github.com/vercel-labs/ui/blob/main/skills.sh.json) points the skills CLI at `./packages/core/skills`:
    ```bash
-   npx skills add vercel-labs/ui --skill ui-sdk
+   npx skills@latest add vercel-labs/ui --skill ui-sdk
    ```
 2. If your agent doesn't support skills, point it at the copy inside the package, which always matches your installed version: `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md` ([Skills](https://ui-sdk.dev/docs/agents/skills)).
 3. Know what the skill teaches ([`SKILL.md`](https://github.com/vercel-labs/ui/blob/main/packages/core/skills/ui-sdk/SKILL.md)):
@@ -98,6 +98,7 @@ import "@ui-sdk/core/web.css"
    - Pick a path: build from the existing components, or build a missing component from `@ui-sdk/core` behaviors.
    - Finish every path by making it agent-ready and testing it (keyboard, focus, ARIA, server rendering, right to left).
    - When done: typecheck, write and run tests, and report each command with its exit code.
+   - If something looks like a bug in ui-sdk itself, work around it, then offer once to report it; never file or comment on an issue without the user's yes ([Skills → Report a bug](https://ui-sdk.dev/docs/agents/skills#report-a-bug)).
 4. Mention the skill, your framework and the interaction you want ([Skills](https://ui-sdk.dev/docs/agents/skills)):
    ```text
    Use ui-sdk to build a five-star rating in React.
@@ -228,7 +229,11 @@ import "@ui-sdk/core/web.css"
 
    export { agent }
    ```
-2. Give every control an accessible name (a label part or `aria-label`). Then `agent.snapshot()` lists the components with a `ref`, `label`, `value` and the `actions` they support, `agent.act({ steps: [...] })` runs actions, and `agent.query(...)` finds components and list choices. Change callbacks receive `details.source === "agent"`, so the app can respond or cancel.
+2. Give every control an accessible name (a label part or `aria-label`). Then `agent.snapshot()` lists the components with a `ref`, `label`, `value` and the `actions` they support, `agent.act({ steps: [...] })` runs actions, and `agent.query(...)` finds components and list choices. Change callbacks receive `details.source === "agent"`, so the app can respond or cancel. Since `@ui-sdk/core` 0.1.0-beta.17 ([release notes](https://github.com/vercel-labs/ui/releases/tag/%40ui-sdk%2Fcore%400.1.0-beta.17)):
+   - `act` checks the whole call's shape first, refuses numbers outside a component's min/max (no clamping), and an `expect` step checks a value without changing it.
+   - `query({ within, text, from })` lists up to 50 choices per call (page with `from: 50`) and opens nothing unless you pass `closed: true`.
+   - Steps can find and open components in closed tabs and sections; `snapshot` lists up to 100 components and marks off-page ones `offPage: true`.
+   - The bridge exposes `agentTools` as `agent.tools`.
 3. Register the same `snapshot`, `act` and `query` tools with the browser through WebMCP. `registerTools` requires an `allow` of its own, which runs for every step after your bridge's [permissions](https://ui-sdk.dev/docs/agents/connect-an-agent/permissions) ([WebMCP](https://ui-sdk.dev/docs/agents/connect-an-agent/webmcp)):
    ```ts
    import { registerTools } from "@ui-sdk/react/agent"
@@ -254,7 +259,7 @@ import "@ui-sdk/core/web.css"
 > WebMCP is not a finished web standard. Its specification is a [Draft Community Group Report](https://webmachinelearning.github.io/webmcp/) of the W3C Web Machine Learning Community Group, "not a W3C Standard nor … on the W3C Standards Track". UI SDK's docs don't list supporting browsers; the [Guide](https://ui-sdk.dev/docs/agents/connect-an-agent/guide) only walks through the ChatGPT desktop app's built-in browser with **Enable site tools** on (it doesn't discover tools inside an iframe). For other browsers, see the proposal's [implementation status](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md).
 
 > [!NOTE]
-> The tools carry hints for the consumer: `snapshot` and `query` have `readOnlyHint: true`, and all three have `untrustedContentHint: true` because results include page text. Hints don't enforce anything; your `allow` functions and change callbacks do.
+> The tools carry hints for the consumer: `snapshot` has `readOnlyHint: true`; `query` doesn't, because `query` with `closed: true` opens tabs and sections. All three have `untrustedContentHint: true` because results include page text, and `act` has `consequentialHint: true`. Hints don't enforce anything; your `allow` functions and change callbacks do.
 
 ## Best Practices
 
@@ -287,7 +292,7 @@ import "@ui-sdk/core/web.css"
 | `npm install @ui-sdk/svelte @ui-sdk/core` | Install Svelte adapter + core |
 | `npm install @ui-sdk/solid @ui-sdk/core` | Install Solid adapter + core |
 | `npm install @ui-sdk/web @ui-sdk/core` | Install Web Components + core |
-| `npx skills add vercel-labs/ui --skill ui-sdk` | Add the ui-sdk agent skill |
+| `npx skills@latest add vercel-labs/ui --skill ui-sdk` | Add the ui-sdk agent skill |
 | `typeof document.modelContext?.registerTool` | Browser console: check WebMCP registration support |
 
 | Import | What it gives you |
@@ -343,7 +348,10 @@ Key behaviors from [All Behaviors](https://ui-sdk.dev/docs/core/behaviors) (impo
 - [Define a Primitive](https://ui-sdk.dev/docs/core/kernel/define-a-primitive)
 - [Render a Primitive](https://ui-sdk.dev/docs/core/kernel/render-a-primitive)
 - [React installation](https://ui-sdk.dev/docs/react/installation)
+- [Vue installation (Nuxt module)](https://ui-sdk.dev/docs/vue/installation#use-with-nuxt)
+- [Solid installation](https://ui-sdk.dev/docs/solid/installation)
 - [Web Components installation](https://ui-sdk.dev/docs/web-components/installation)
+- [`@ui-sdk/core` 0.1.0-beta.17 release notes](https://github.com/vercel-labs/ui/releases/tag/%40ui-sdk%2Fcore%400.1.0-beta.17)
 - [Skills](https://ui-sdk.dev/docs/agents/skills)
 - [Build with an Agent](https://ui-sdk.dev/docs/agents/build-with-an-agent)
 - [Connect an Agent](https://ui-sdk.dev/docs/agents/connect-an-agent)

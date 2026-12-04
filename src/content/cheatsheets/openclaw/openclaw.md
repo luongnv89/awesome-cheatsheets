@@ -4,9 +4,9 @@ title: OpenClaw — Personal Agent Gateway Cheatsheet
 category: tool
 subcategory: personal-agent-gateway
 summary: "Practical setup guide for OpenClaw: install the personal agent gateway, onboard messaging channels, configure workspace safety, and operate integrations responsibly."
-last_updated: 2026-09-25
+last_updated: 2026-11-30
 stale_after_days: 90
-upstream_version: "openclaw 2026.9.x"
+upstream_version: "openclaw 2026.11.x"
 tags: [openclaw, personal-agent, gateway, messaging, integrations, safety]
 status: published
 authors:
@@ -15,7 +15,8 @@ links:
   homepage: https://openclaw.ai/
   docs: https://docs.openclaw.ai/
   assistant-setup: https://docs.openclaw.ai/start/openclaw
-  workspace: https://documentation.openclaw.ai/concepts/agent-workspace
+  install: https://docs.openclaw.ai/install
+  workspace: https://docs.openclaw.ai/concepts/agent-workspace
   easy-desktop: https://github.com/openclaw-easy/openclaw-easy-desktop
 ---
 
@@ -25,18 +26,23 @@ links:
 
 ## Installation
 
-Install from the official OpenClaw site or npm package, then run onboarding.
+Install from the official OpenClaw site or npm package, then run onboarding. Use Node 24.22.1+ or 26.12.1+ (patched TLS releases); the installer provisions Node if it is missing.
 
 ```bash
-# Official installer for macOS and Linux
+# Official installer for macOS, Linux, and WSL2
 curl -fsSL https://openclaw.ai/install.sh | bash
 
-# Package-manager alternative
-npm i -g openclaw
-
-# First run
-openclaw onboard
+# npm alternative (npm 12 or 11.16+; drop --allow-scripts on npm 11.15 and earlier)
+npm install -g openclaw@latest --allow-scripts=openclaw
+openclaw onboard --install-daemon
 ```
+
+```powershell
+# Windows (PowerShell)
+iwr -useb https://openclaw.ai/install.ps1 | iex
+```
+
+To try it without installing, run `npx openclaw@latest` and choose **Quick start**; it reuses an existing Claude Code or Codex CLI login, or an API key.
 
 For a no-terminal setup, use the OpenClaw Easy desktop project linked in Reference and follow its current installer instructions.
 
@@ -95,11 +101,12 @@ Always allowlist who may talk to the assistant in `~/.openclaw/openclaw.json` �
 
 ```json5
 {
-  channels: { whatsapp: { allowFrom: ["+15555550123"] } }
+  gateway: { mode: "local" },
+  channels: { whatsapp: { allowFrom: ["+15555550123"] } },
 }
 ```
 
-If your install supports sandbox settings, enable them for tools that can read or write outside the workspace.
+WhatsApp is an official plugin that installs on demand or during onboarding. If your install supports sandbox settings, enable them for tools that can read or write outside the workspace.
 
 **Verify:** Your policy covers asking before messaging others and never revealing secrets, and `allowFrom` is set for every connected channel.
 
@@ -123,13 +130,14 @@ OpenClaw's value comes from channels and plugins, but each integration expands t
 Run the gateway as a local service or server process only after backup and recovery are clear.
 
 ```bash
-openclaw --help
-openclaw onboard
+openclaw gateway install
+openclaw gateway start        # waits until the service is ready
+openclaw automations list --all
 ```
 
-Monitor logs, rotate provider keys periodically, and keep the channel list small enough to audit.
+Review scheduled jobs with `openclaw automations list --all`. Monitor logs, rotate provider keys periodically, and keep the channel list small enough to audit.
 
-**Verify:** `openclaw --help` runs, logs are monitored, and the channel list is small enough to audit.
+**Verify:** `openclaw gateway start` reports the service ready, logs are monitored, and the channel list is small enough to audit.
 
 ## Best Practices
 
@@ -141,6 +149,7 @@ Monitor logs, rotate provider keys periodically, and keep the channel list small
 - ✅ Document confirmation rules for outbound messages and integrations.
 - ✅ Use sandboxing when tools can access the host filesystem.
 - ✅ Maintain a credential revocation checklist.
+- ✅ Stay on the latest stable release; 2026.11.3 is a security release.
 
 ### Don't
 
@@ -155,9 +164,12 @@ Monitor logs, rotate provider keys periodically, and keep the channel list small
 | Command | Use |
 |---|---|
 | `curl -fsSL https://openclaw.ai/install.sh | bash` | Install with the official script. |
-| `npm i -g openclaw` | Install with npm. |
+| `npm install -g openclaw@latest --allow-scripts=openclaw` | Install with npm (npm 12 or 11.16+). |
 | `openclaw onboard` | Run first-time setup and provider/channel onboarding. |
 | `openclaw gateway install` | Install the Gateway as a background service. |
+| `openclaw gateway start` | Start the installed Gateway service and wait until ready. |
+| `openclaw configure` | Change model auth, gateway, channels, plugins, or skills on an existing setup. |
+| `openclaw automations list --all` | Review scheduled jobs (`cron` alias). |
 | `openclaw dashboard` | Open the browser Control UI. |
 | `openclaw channels login` | Pair a messaging channel (QR flow). |
 | `openclaw --help` | Inspect currently available commands. |
@@ -181,7 +193,8 @@ After setup, you should have:
 - [OpenClaw homepage](https://openclaw.ai/)
 - [OpenClaw documentation](https://docs.openclaw.ai/)
 - [OpenClaw personal assistant setup](https://docs.openclaw.ai/start/openclaw)
-- [OpenClaw agent workspace concept](https://documentation.openclaw.ai/concepts/agent-workspace)
+- [OpenClaw agent workspace concept](https://docs.openclaw.ai/concepts/agent-workspace)
+- [OpenClaw install](https://docs.openclaw.ai/install)
 - [OpenClaw Easy desktop project](https://github.com/openclaw-easy/openclaw-easy-desktop)
 - [Contributor tutorial](https://github.com/luongnv89/awesome-cheatsheets/blob/main/docs/contributing.md)
 - [Related: Hermes Agent cheatsheet](https://github.com/luongnv89/awesome-cheatsheets/blob/main/src/content/cheatsheets/hermes-agent/hermes-agent.md)

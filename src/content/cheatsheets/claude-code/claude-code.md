@@ -4,16 +4,16 @@ title: Claude Code — Coding Agent Cheatsheet
 category: tool
 subcategory: coding-agent
 summary: "Practical setup and operating guide for Claude Code: install the CLI, ground it in a repository, wire memory, hooks, MCP tools, and safe review loops."
-last_updated: 2026-09-25
+last_updated: 2026-11-30
 stale_after_days: 90
-upstream_version: "Claude Code current"
+upstream_version: "Claude Code 2.1.332"
 tags: [claude-code, anthropic, coding-agent, cli, hooks, memory, mcp]
 status: published
 authors:
   - name: luongnv89
 links:
-  homepage: https://code.claude.com/docs/
-  docs: https://docs.anthropic.com/en/docs/claude-code/overview
+  homepage: https://code.claude.com/docs/en/overview
+  docs: https://code.claude.com/docs/en/overview
   cli-reference: https://code.claude.com/docs/en/cli-reference
   memory: https://code.claude.com/docs/en/memory
   hooks: https://code.claude.com/docs/en/hooks-guide
@@ -28,8 +28,14 @@ links:
 Use the official Claude Code documentation for the latest install path, then verify the CLI before letting it modify a repository.
 
 ```bash
-# Install or update from the official Claude Code distribution.
-claude install stable
+# macOS, Linux, WSL (native installer; auto-updates)
+curl -fsSL https://claude.ai/install.sh | bash
+# Stable channel instead of latest:
+# curl -fsSL https://claude.ai/install.sh | bash -s stable
+
+# Or: Homebrew (stable cask; no auto-update) / Windows WinGet
+brew install --cask claude-code
+winget install Anthropic.ClaudeCode
 
 # Start Claude Code in the repository you want it to understand.
 cd path/to/project
@@ -43,7 +49,7 @@ First-run checklist:
 3. Run `/doctor` if login, shell, hooks, MCP, or settings do not load.
 4. Run `/context` to inspect loaded files, memory, skills, and MCP tools.
 
-If `claude install` is not available in your environment, follow the current install page linked in Reference and keep this cheatsheet as the operating workflow.
+Homebrew, WinGet, apt, dnf and apk installs do not auto-update by default; run `brew upgrade claude-code` / `winget upgrade Anthropic.ClaudeCode`, or `claude update` for native installs.
 
 ## Step-by-Step Setup & Optimization
 
@@ -69,12 +75,12 @@ Use `/memory` and `/context` to confirm what loaded. Keep memory short; project 
 
 **Goal:** A permission level matched to how much you trust the repo · **Time:** ~5 min · **Level:** beginner
 
-Start strict, then relax only for trusted repos.
+Start strict, then relax only for trusted repos. Recent versions start interactive sessions in `auto` mode (a classifier reviews actions instead of you) unless you set a mode. To start strict, set `"permissions": { "defaultMode": "default" }` in `.claude/settings.json`, or `"plan"` for read-only exploration; switch modes in-session with Shift+Tab or `/permissions`.
 
 | Situation | Recommended posture |
 |---|---|
-| Unknown repo | Read-only exploration, approve every shell command |
-| Normal feature work | Workspace writes plus explicit command approvals |
+| Unknown repo | `plan` or `default` mode; approve every shell command |
+| Normal feature work | `acceptEdits` or `auto` plus allowlisted commands |
 | CI-style automation | Allowlisted commands and hooks that fail unsafe actions |
 | Secrets or production | Separate sandbox, no broad filesystem or network access |
 
@@ -92,14 +98,14 @@ Hooks make repeated guardrails deterministic instead of prompt-dependent. Common
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "pnpm prettier --write ${file}" }]
+        "hooks": [{ "type": "command", "command": "f=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \"$f\"" }]
       }
     ]
   }
 }
 ```
 
-Keep hook commands fast and idempotent. If a hook can delete files, publish packages, deploy, or rewrite history, require human review.
+Hooks receive event JSON on stdin, so read the edited path with `jq`. Put this in `.claude/settings.json` at the project root, then confirm it under `/hooks`. Keep hook commands fast and idempotent. If a hook can delete files, publish packages, deploy, or rewrite history, require human review.
 
 **Verify:** Make an edit and watch the hook fire — e.g. the formatter runs on the saved file.
 
@@ -154,12 +160,15 @@ Prefer narrow MCP servers over broad shell access. Name tools by user intent, do
 | Command | Use |
 |---|---|
 | `claude` | Start Claude Code in the current project. |
-| `claude install stable` | Install or reinstall the stable CLI when supported. |
+| `claude install stable` | Reinstall the native binary or switch to the stable channel (requires an existing install). |
+| `claude update` | Update to the latest version. |
+| `claude doctor` | CLI diagnostic report, including API connectivity. |
 | `/context` | Inspect loaded system, memory, skills, MCP, and conversation context. |
 | `/doctor` | Diagnose settings, hooks, MCP, login, and project configuration. |
 | `/memory` | View or update memory deliberately. |
 | `/mcp` | Inspect configured MCP servers and exposed tools. |
 | `/hooks` | Inspect or debug configured lifecycle hooks. |
+| `/status` | Show config problems: broken skills/agents, ignored permission settings, never-matching hook matchers. |
 
 ## Expected Outcomes
 
@@ -176,7 +185,9 @@ After setup, you should have:
 <details>
 <summary>Sources & deeper reading</summary>
 
-- [Claude Code docs](https://code.claude.com/docs/)
+- [Claude Code docs](https://code.claude.com/docs/en/overview)
+- [Claude Code setup](https://code.claude.com/docs/en/setup)
+- [Claude Code permission modes](https://code.claude.com/docs/en/permission-modes)
 - [Claude Code CLI reference](https://code.claude.com/docs/en/cli-reference)
 - [Claude Code memory](https://code.claude.com/docs/en/memory)
 - [Claude Code hooks guide](https://code.claude.com/docs/en/hooks-guide)

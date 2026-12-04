@@ -4,9 +4,9 @@ title: Devin — AI Software Engineer Cheatsheet
 category: tool
 subcategory: coding-agent
 summary: "Set up and operate Devin, Cognition's autonomous AI software engineer: connect repositories, configure the environment snapshot, run Ask-to-Agent sessions, move work between the Devin CLI and cloud VMs, and automate recurring tasks."
-last_updated: 2026-10-03
+last_updated: 2026-11-30
 stale_after_days: 90
-upstream_version: "Devin current"
+upstream_version: "Devin CLI v3000.15.x (November 2026)"
 tags: [devin, cognition-ai, coding-agent, cloud-agent, devin-cli, automations]
 status: published
 authors:
@@ -86,7 +86,7 @@ The docs call this the single highest-leverage thing you can do to improve Devin
 1. Toggle **Ask** mode, select the repo(s), and scope the task — Ask Devin cites code and builds a context-rich prompt without touching code.
 2. Click **Send to Devin** to move into **Agent** mode, which executes the plan on a cloud VM.
 3. Structure prompts as *directive + context + verification*: what to change, which patterns or files to follow, and the exact check that proves it works.
-4. Watch progress on the session page; take over in the embedded IDE, shell, or browser if needed.
+4. Watch progress in the session's **Activity** tab; take over in the embedded IDE, shell, or browser if needed.
 
 **Verify:** Devin opens a pull request in the repository and reports CI status on the session page.
 
@@ -118,17 +118,17 @@ The docs call this the single highest-leverage thing you can do to improve Devin
 
 ### Step 5 — Teach Devin your conventions
 
-**Goal:** Durable context — skills, rules, AGENTS.md, playbooks — instead of repeated prompt reminders · **Time:** ~15 min · **Level:** intermediate
+**Goal:** Durable context — skills, rules, AGENTS.md — instead of repeated prompt reminders · **Time:** ~15 min · **Level:** intermediate
 
 1. Add an `AGENTS.md` at each repo root — Devin auto-injects it into cloud sessions (automatic injection is capped at 16 KiB; see the agents-md doc).
 2. Open [app.devin.ai/customize](https://app.devin.ai/customize) and install marketplace plugins — bundles of skills, rules, hooks, and MCP servers — at personal, organization, or enterprise scope. From the CLI: `devin plugins install <source>`.
-3. Save repeated task prompts as **Playbooks**, then attach them with a `!macro` or a `.devin.md` file at session start.
+3. Save repeated task prompts as **skills** (Playbooks are being migrated to Skills; existing `!macro` mentions keep working, and accounts created since Oct 24, 2026 have no Playbooks).
 4. Connect external tools under the **MCPs** tab (Datadog, Sentry, Figma, databases) so sessions can reach them.
 
 **Verify:** the skill or rule appears under **Customize → Skills/Rules**, and a new session can invoke installed skills as `/<plugin>:<skill>`.
 
 > [!IMPORTANT]
-> Knowledge is deprecated and being migrated to Skills in Plugins — author new context as skills and rules, not Knowledge items.
+> Knowledge and Playbooks are both migrating to Skills (Knowledge since Sep 18, 2026; Playbooks since Oct 23, 2026) — author new context as skills and rules.
 
 ### Step 6 — Close the loop: reviews, comments, automations
 
@@ -137,7 +137,7 @@ The docs call this the single highest-leverage thing you can do to improve Devin
 1. On any open PR in a connected repo, comment `/devin fix the failing lint check` — Devin starts a session and replies with a link (`/devin review` triggers Devin Review).
 2. Enable **Devin Review** with **Auto-Fix** so Devin responds to review comments and iterates on CI failures automatically.
 3. Build an automation (**Automations → Create automation**): pick a trigger — GitHub check-run failure, Slack message or reaction, Linear or Jira event, Schedule, Webhook — and an action (start a session, message a session, or run a triage monitor).
-4. Run independent tasks in parallel sessions — there is no concurrent session limit.
+4. Run independent tasks in parallel sessions — up to 10 at once on Pro and Max, unlimited on Teams and Enterprise. On Max, Teams, and Enterprise, **Devin Bots** are always-on Devins with their own identity, memory, and permissions that run sessions until a PR is ready to merge.
 
 **Verify:** a test trigger — a `/devin` PR comment or a scheduled run — spawns a session that links back to the PR or thread.
 
@@ -152,7 +152,7 @@ The docs call this the single highest-leverage thing you can do to improve Devin
 - ✅ Put explicit success criteria and verification commands in every prompt.
 - ✅ Keep sessions focused (XS–M in Session Insights); parallelize big projects across sessions.
 - ✅ Store credentials as Secrets on a dedicated `devin@company.com` service account.
-- ✅ Encode team conventions in `AGENTS.md`, skills, and rules; standardize repeated tasks as Playbooks.
+- ✅ Encode team conventions in `AGENTS.md`, skills, and rules; standardize repeated tasks as skills.
 - ✅ Check Session Insights after runs and convert mistakes into rules or skills.
 
 ### Don't
@@ -179,9 +179,9 @@ The docs call this the single highest-leverage thing you can do to improve Devin
 | `/cloud` · `/repo` · `/platform` · `/model` | Configure a cloud session before the first message (SWE-2 recommended). |
 | `/mode <name>` | Permission mode: normal, accept-edits, smart, plan, bypass (autonomous under `--sandbox`). |
 | `/plan` · `/ask` | Plan-first and question-only agent modes. |
-| `/loop <prompt>` | Run a prompt, then auto-review the diff in a loop. |
+| `/goal <objective>` | Keep working across turns until the goal is done or blocked (`/goal clear` to stop). |
+| `devin ls` | Open the session monitor (local sessions run in a background daemon). |
 | `devin plugins install <source>` | Install a plugin into personal scope (`--local` for this machine only). |
-| `npx devin-review <pr-url>` | Run Devin Review on a PR from a local clone. |
 | `/devin <prompt>` | GitHub PR comment that starts a session (`/devin review` runs Devin Review). |
 
 ## Expected Outcomes
@@ -190,9 +190,9 @@ The docs call this the single highest-leverage thing you can do to improve Devin
 - Every session boots from a snapshot with dependencies, tools, and secrets ready.
 - The Ask → Agent workflow turns scoped prompts into draft PRs for roughly three-hour tasks.
 - Devin CLI moves work between local and cloud with `devin --cloud`, `/handoff`, and `devin ssh`.
-- Team conventions live in AGENTS.md, skills, rules, and playbooks — not repeated prompt reminders.
+- Team conventions live in AGENTS.md, skills, and rules — not repeated prompt reminders.
 - Automations and Devin Review Auto-Fix keep CI and review loops moving without manual steering.
-- Usage stays controlled: short scoped sessions, automatic sleep after 30 idle minutes, and Session Insights for post-task review.
+- Usage stays controlled: short scoped sessions, automatic sleep after 5 idle minutes (30 on Windows/GPU machines), and Session Insights for post-task review.
 
 ## Reference
 

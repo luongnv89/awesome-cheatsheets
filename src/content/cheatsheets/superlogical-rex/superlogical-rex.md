@@ -3,18 +3,19 @@ slug: superlogical-rex
 title: Superlogical Rex — Terminal Multiplexer Cheatsheet
 category: tool
 subcategory: terminal-multiplexer
-summary: Get into the Rex public beta (macOS app plus Linux, FreeBSD, and Windows servers), learn its session/window/block model, remap keys in a Lua init.lua, script layouts with the rex CLI and Lua, let coding agents drive Rex, restore sessions after restarts, and reach other Rex servers over SSH or Tailscale.
-last_updated: 2026-11-29
+summary: Install Rex, now stable and free for everyone (macOS app, iPhone and iPad app, plus Linux, FreeBSD, and Windows servers), learn its session/window/block model, remap keys in a Lua init.lua, script layouts with the rex CLI and Lua, let coding agents drive Rex, restore sessions after restarts, and reach other Rex servers over SSH or Tailscale.
+last_updated: 2026-12-04
 stale_after_days: 30
-upstream_version: "Rex 0.1.0-preview.25 (docs as of 2026-11-29)"
-tags: [superlogical, rex, terminal, terminal-multiplexer, macos, linux, cli, lua, automation, agents, beta]
+upstream_version: "Rex Server 1.0.1 · Rex for iOS 1.0.0 · macOS app on the Stable channel (docs as of 2026-12-04)"
+tags: [superlogical, rex, terminal, terminal-multiplexer, macos, linux, cli, lua, automation, agents, ios]
 status: published
 authors:
   - name: luongnv89
 links:
   homepage: https://www.superlogical.com/
   docs: https://www.superlogical.com/rex/docs/installation
-  announcement: https://www.superlogical.com/updates/public-testing-beginning
+  announcement: https://www.superlogical.com/updates/rex-available-to-everyone
+  changelog: https://www.superlogical.com/rex/changelog
   cli: https://www.superlogical.com/rex/docs/automate/cli
   cli-reference: https://www.superlogical.com/rex/docs/reference/cli
   config: https://www.superlogical.com/rex/docs/customize/config
@@ -31,30 +32,28 @@ links:
 **One-line:** Rex is the terminal multiplexer from Superlogical, the company co-founded by Ghostty creator Mitchell Hashimoto. Your sessions live on a Rex server, so you can close the app, restart the server, or reconnect from another device and pick up where you left off. Every part of it can be scripted through the `rex` CLI, Lua, and a self-documenting server API.
 
 > [!WARNING]
-> Rex is in **public beta**. All testers get the **macOS app** and the **Linux, FreeBSD, and Windows servers**. The iOS and Windows apps are for testers who enroll through Discord. A Linux client exists but isn't in testing yet. Commands and APIs change between builds, so check `rex help`, `rex version`, and `rex api list` on your install. There is no public changelog: per-version release notes are in the Rex Beta Discord `#changelog`, which you can search through the Community MCP (Step 5).
+> Rex left beta on **3 December 2026** and is available to everyone, with no waitlist, invite, or account: the **macOS app** (macOS 15+), the **iPhone and iPad app** (iOS 18+, App Store), and the **Linux, FreeBSD, and Windows servers**. Rex for Windows (its own native client) is still in alpha for testers who enroll through Discord, with a public release expected early 2027. A native Linux client is in development. Release notes for every app and server build are on the public [changelog](https://www.superlogical.com/rex/changelog); check `rex help`, `rex version`, and `rex api list` on your install.
 
 ## Prerequisites
 
-- [ ] A Mac for the Rex app, or a Linux, FreeBSD, or Windows machine to run a Rex server that a client connects to
-- [ ] An invite from the Superlogical mailing list ([sign up on the announcement page](https://www.superlogical.com/updates/public-testing-beginning))
-- [ ] A Discord account. Beta testers log in with Discord to see downloads and install commands.
+- [ ] A Mac (macOS 15+) for the Rex app, or a Linux, FreeBSD, or Windows machine to run a Rex server that a client connects to
+- [ ] Optional: an iPhone or iPad (iOS 18+) to reach your servers on the go
 - [ ] For a remote server: SSH access to it (recommended), or a Tailscale account
 - [ ] Optional: `jq`, for pulling IDs out of `--json` output in shell scripts
 - [ ] Optional: Claude Code, Codex, OpenCode, or Pi, for the built-in agent skill
 
 > [!NOTE]
-> Rex is free, and Superlogical says it always will be. The Rex app and server need no account and can be fully self-hosted. The mailing-list signup and Discord login apply only to the beta.
+> Rex is free, and Superlogical says it always will be. The app and server need no account, have no telemetry, and can be fully self-hosted. Discord is only needed for the Windows app alpha and the Community MCP (Step 5).
 
 ## Installation
 
-The **macOS app** has no `curl`, Homebrew, or package-manager installer; the app is the installer. **Linux, FreeBSD, and Windows** servers do have package installs, but their exact commands and downloads appear only after you log in with Discord, so copy them from there.
+The **macOS app** has no `curl`, Homebrew, or package-manager installer; download it from the [Installation page](https://www.superlogical.com/rex/docs/installation) and the app is the installer. The **iPhone and iPad** app is on the App Store. **Linux, FreeBSD, and Windows** servers install from Rex's own package repositories (commands below).
 
 **macOS app:**
 
-1. Join the mailing list from the [Superlogical site](https://www.superlogical.com/) and wait for your invite.
-2. Open the [Installation page](https://www.superlogical.com/rex/docs/installation), choose **Log in with Discord**, and download **Rex for macOS**.
-3. Install and launch the app. It starts its own local Rex server, so no setup is needed first.
-4. Open a terminal in Rex. Every Rex terminal has `rex` on its `PATH` and sets `REX_BLOCK` and `REX_SERVER`. Check the CLI and server versions:
+1. Download **Rex for macOS** from the [Installation page](https://www.superlogical.com/rex/docs/installation). Its in-app update channel defaults to Stable; you can switch to Preview or Snapshot in Settings or the command palette.
+2. Install and launch the app. It starts its own local Rex server, so no setup is needed first.
+3. Open a terminal in Rex. Every Rex terminal has `rex` on its `PATH` and sets `REX_BLOCK` and `REX_SERVER`. Check the CLI and server versions:
 
    ```bash
    rex version
@@ -64,24 +63,37 @@ The **macOS app** has no `curl`, Homebrew, or package-manager installer; the app
    rex api call server.version
    ```
 
-5. List the commands:
+4. List the commands:
 
    ```bash
    rex help
    ```
 
-**Linux, FreeBSD, and Windows servers** (methods from the docs; copy the exact commands from the logged-in install pages):
+**Linux, FreeBSD, and Windows servers:**
 
-| Platform | Install methods | Then |
+| Platform | Install | Then |
 |---|---|---|
-| Linux | `install.sh`, which adds the Rex repository to apt, dnf, zypper, pacman, or apk; or Nix/NixOS flake | `rex server install` (systemd user unit plus lingering, no sudo) |
-| FreeBSD (server only) | `install.sh`, which adds the Rex repository to `pkg` | See the FreeBSD install page |
-| Windows (server only) | WinGet (recommended, package `Superlogical.RexServer.Preview`), MSI, or zip | `rex server install` from an admin terminal. Packages never start a server on their own. |
+| Linux | `install.sh` (below), which adds the Rex repository to apt, dnf, zypper, pacman, or apk; or Nix/NixOS flake | `rex server install` (systemd user unit plus lingering, no sudo) |
+| FreeBSD 14+ (server only) | `fetch -o - https://pkgs.superlogical.com/rex/install.sh \| sh`, run as root; adds the Rex repository to `pkg` | Upgrade with `pkg upgrade -r rex rex` (FreeBSD's own unrelated `rex` package has a higher version) |
+| Windows 10 1809+ (server only) | WinGet (recommended, commands below), MSI, or zip | `rex server install` from an admin terminal. Packages never start a server on their own. |
 
-Channels are `stable` (no releases yet), `preview`, and `snapshot`. The Linux install script takes `--channel NAME`, `--tarball` (binary only, into `/usr/local/bin`, no services), and `--dry-run`. The docs show this binary-only form:
+Install on Linux:
 
 ```bash
-curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --tarball
+curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
+```
+
+Install on Windows. Run the first line in a terminal opened with **Run as administrator**, then open a new terminal so `rex` is on `PATH`:
+
+```powershell
+winget source add --name rex --arg https://pkgs.superlogical.com/rex/winget --type Microsoft.Rest --explicit
+winget install Superlogical.RexServer --source rex --installer-type msi
+```
+
+Channels are `stable` (tagged releases, the default), `preview`, and `snapshot`. On Windows each channel is its own WinGet package (`Superlogical.RexServer`, `.Preview`, `.Snapshot`). The install script takes `--channel NAME`, `--tarball` (binary only, into `/usr/local/bin`, no services), and `--dry-run`, passed after `sh -s --`:
+
+```bash
+curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- --dry-run
 ```
 
 Linux quickstart after installing, as the user you will connect as:
@@ -343,6 +355,7 @@ Options shared by `rex run` and `rex split`:
 | `--focus=false` | Leaves focus where it was |
 | `--keep-open` | Keeps the terminal open after its command exits |
 | `--wait` | Waits for the command and exits with its status |
+| `--env NAME=VALUE` · `--env NAME` | Sets a variable in the new terminal, or copies it from your shell (repeatable; also on `rex new`). Values are saved with the terminal, so not for secrets |
 
 > [!NOTE]
 > Commands run with your login shell's environment, so `PATH` applies but aliases don't. Rex doesn't pass commands through a shell, so use `sh -c '…'` for pipes and `&&`. `rex send-key` uses the same key names as shortcuts, so `rex send-key ctrl+c` interrupts the running program. A terminal keeps about 64 MiB of scrollback; full-screen programs (editors, pagers, many TUIs) have none, so `rex capture` sees only their current screen.
@@ -510,7 +523,7 @@ Pass script arguments as `key=value` pairs (`n=2` is a number, `on=true` a boole
    rex skill show
    ```
 
-9. Optional, for Rex Beta Discord members: add the community MCP server. It searches the Rex docs, past beta discussions, and the `#changelog` release notes:
+9. Optional, for Rex Discord members: add the community MCP server. It searches the Rex docs, the changelog, and past Discord discussions (it sits behind Discord OAuth). Name it `superlogical`, not `rex`, so it doesn't clash with the Rex skill and CLI:
 
    ```bash
    claude mcp add -s user --transport http superlogical https://www.superlogical.com/rex/community-mcp
@@ -642,12 +655,13 @@ A value passed to `-S` that includes a port is always an address, not a host lab
 Restarting a client restores everything, because the server holds the state. Restarting the **server** restores sessions, tabs, and panes with their labels; each program then restarts if it supports the Program Resume Protocol (OSC 7577) or matches a `detect` resume rule, and otherwise you get your shell in the last working directory.
 
 > [!NOTE]
-> Session Restore and resume rules need rex 0.1.0-preview.25 or later. After the app updates, the running server keeps its old version until it restarts, so check `rex api call server.version`, not only `rex version`.
+> Session Restore and resume rules need Rex Server 0.1.0-preview.25 or later (every 1.0 server has them). After the app updates, the running server keeps its old version until it restarts, so check `rex api call server.version`, not only `rex version`.
 
 | Program | Resumes |
 |---|---|
 | Claude Code | Yes, through the hook from `rex skill setup` |
 | Pi | From its first release after 1.6.1 |
+| Mistral Vibe | Yes, from Vibe 3.2.0 (`vibe --resume <id>`) |
 | Codex, OpenCode, Gemini CLI, Copilot CLI, Crush | Not yet (Rex ships rules, but nothing reports) |
 
 1. Make sure the agent hook is installed (Step 5), then start Claude Code in a Rex terminal.
@@ -683,7 +697,7 @@ Restarting a client restores everything, because the server holds the state. Res
 
 **Verify:** On a build with Session Restore, `rex block call -b "$REX_BLOCK" program_resume_records` in a Claude Code pane shows a record with `"trusted":true`.
 
-`rex.set("resume.defaults", false)` turns off every built-in rule (sessions still restore). Start a server without saved sessions with `rex server run --restore=false`, or delete them with `rex server stop --discard`. An untrusted record carries an `untrusted_reason` such as `no_rule`, `dir_not_allowed`, or `flag_not_listed`.
+To carry an environment variable over to the resumed program, keep it in a trust rule: `rex.set("resume.trust.<RULE>.env.<VAR>", "keep")`. The built-in rules already keep `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `PI_CODING_AGENT_DIR`, `GEMINI_CLI_HOME`, `OPENCODE_DB`, and `CRUSH_DATA_DIR`, and `rex config check` lists what each rule keeps. `rex.set("resume.defaults", false)` turns off every built-in rule (sessions still restore). Start a server without saved sessions with `rex server run --restore=false`, or delete them with `rex server stop --discard`. An untrusted record carries an `untrusted_reason` such as `no_rule`, `dir_not_allowed`, or `flag_not_listed`.
 
 > [!WARNING]
 > Saved resume commands are stored in plain text (`0600`) under the server's state directory (`~/Library/Application Support/rex` for the Mac app), including any flags the rule keeps, such as a system prompt. Rex never tries to resume the same program twice, and `rex server stop` ends every program in its sessions.
@@ -789,8 +803,9 @@ Servers, hosts, and files:
 | `rex server install` · `--user` · `ssh://<USER>@<HOST>` | Start your server at boot (Linux systemd, Windows Service); over SSH, install Rex there too |
 | `rex server tailscale on --hostname <NAME>` · `off` · `pair` | Built-in Tailscale (runtime only) |
 | `rex forward new -L <PORT>:<HOST>:<HOSTPORT>` · `rex forward open <PORT>` · `rex forward ls` | Forward TCP ports through a Rex server, like `ssh -L`/`-R` |
-| `rex cp <FILE> :<DIR>/` · `rex cp -r ./<DIR> <HOST_LABEL>:<PATH>` | Copy files to or from a server (preview.25+) |
-| `rex open <URL_OR_FILE>` | Open on the client's machine (snapshot channel only) |
+| `rex forward ssh-agent` · `--agent <SOCKET>` | Let ssh and git in every terminal of the session use your local SSH agent, like `ssh -A` (not on Windows) |
+| `rex cp <FILE> :<DIR>/` · `rex cp -r ./<DIR> <HOST_LABEL>:<PATH>` | Copy files to or from a server |
+| `rex open <URL_OR_FILE>` · `--client <CLIENT>` | Open a link or file on the machine running the Rex app; localhost links are forwarded first. Linux servers set `BROWSER=rex-open` in new terminals (turn off with `REX_BROWSER=off` in the server's environment) |
 
 Server API:
 
@@ -812,11 +827,11 @@ Agents:
 
 Global options: `-S` server · `-C` client · `--timeout` (default `10s`) · `--autostart` (default `true`) · `--color auto|always|never` · `-v` (repeatable).
 
-Exit statuses: `0` success · `1` failed · `2` invalid command line · `3` target not found or ambiguous · `4` server unreachable · `130` interrupted. `rex wait` and `rex run --wait` exit with the program's own status.
+Exit statuses: `0` success · `1` failed · `2` invalid command line · `3` target not found or ambiguous · `4` server unreachable · `130` interrupted. `rex wait` and `rex run --wait` exit with the program's own status; waiting on a target that has already closed exits `3`.
 
 ## Expected Outcomes
 
-- A Rex beta install (the macOS app, plus a Linux, FreeBSD, or Windows server if you have one) where sessions survive closing the app, and you can find your way around sessions, windows, blocks, and clients from the CLI.
+- A stable Rex install (the macOS app, plus the iPhone/iPad app or a Linux, FreeBSD, or Windows server if you have one) where sessions survive closing the app, and you can find your way around sessions, windows, blocks, and clients from the CLI.
 - An `init.lua` with your own shortcuts, tmux-style prefix sequences, and an exclusive resize mode, validated by `rex config check` and inspected with `rex keymap`.
 - Shell scripts that build a project layout in one command, type into and read terminals, and branch on exit statuses using saved block IDs.
 - Custom actions available from the palette, keys, and `rex do`, including ones that ask questions with `rex.ui.input`/`rex.ui.pick`, plus Lua event handlers and timers.
@@ -832,15 +847,17 @@ Exit statuses: `0` success · `1` failed · `2` invalid command line · `3` targ
 Official sources (Superlogical):
 
 - [Superlogical homepage](https://www.superlogical.com/): the company's "multiplexer for all work" plan and team
-- [Public testing is beginning](https://www.superlogical.com/updates/public-testing-beginning) (2026-10-05): beta terms and pricing
+- [Rex is now available to everyone](https://www.superlogical.com/updates/rex-available-to-everyone) (2026-12-03): end of beta, platforms, pricing, Windows and Linux client roadmap
+- [Public testing is beginning](https://www.superlogical.com/updates/public-testing-beginning) (2026-10-05): the original beta announcement
+- [Changelog](https://www.superlogical.com/rex/changelog): release notes for Rex for Mac, iOS, Windows, and Rex Server (Server 1.0.0 and 1.0.1 shipped 2026-12-03)
 - Install: [Installation](https://www.superlogical.com/rex/docs/installation) · [Linux](https://www.superlogical.com/rex/docs/linux/installation) · [FreeBSD](https://www.superlogical.com/rex/docs/freebsd/installation) · [Windows](https://www.superlogical.com/rex/docs/windows/installation) · [Running on Windows](https://www.superlogical.com/rex/docs/windows/running) · [Upgrading](https://www.superlogical.com/rex/docs/linux/upgrading) · [Server modes](https://www.superlogical.com/rex/docs/linux/server-modes)
 - Customize: [Configuration file](https://www.superlogical.com/rex/docs/customize/config) · [Keyboard shortcuts](https://www.superlogical.com/rex/docs/customize/keyboard-shortcuts) · [Key sequences](https://www.superlogical.com/rex/docs/customize/key-sequences) · [Key modes](https://www.superlogical.com/rex/docs/customize/key-modes) · [Custom actions](https://www.superlogical.com/rex/docs/customize/actions) · [Custom UI](https://www.superlogical.com/rex/docs/customize/custom-ui) · [Resume rules](https://www.superlogical.com/rex/docs/customize/resume-rules)
 - Features: [Session restore](https://www.superlogical.com/rex/docs/features/session-restore) · [Remote access](https://www.superlogical.com/rex/docs/linux/remote-access)
 - Automate: [The CLI](https://www.superlogical.com/rex/docs/automate/cli) · [Agents](https://www.superlogical.com/rex/docs/automate/agent-skill) · [Lua scripts](https://www.superlogical.com/rex/docs/automate/lua-scripts) · [Lua events](https://www.superlogical.com/rex/docs/automate/lua-events) · [Shell scripting](https://www.superlogical.com/rex/docs/automate/shell-scripting) · [Server API](https://www.superlogical.com/rex/docs/automate/server-api)
 - Build: [Program Status Protocol (OSC 7501)](https://www.superlogical.com/rex/docs/build/program-status), revision 0.4 (2026-10-10) · [Program Resume Protocol (OSC 7577)](https://www.superlogical.com/rex/docs/build/program-resume), revision 0.5 (2026-11-25)
 - Reference: [CLI](https://www.superlogical.com/rex/docs/reference/cli) · [Lua API](https://www.superlogical.com/rex/docs/reference/lua) · [Events](https://www.superlogical.com/rex/docs/reference/events) · [Mac settings](https://www.superlogical.com/rex/docs/reference/mac-settings) · [Mac actions](https://www.superlogical.com/rex/docs/reference/mac-actions)
-- Beta: [Community MCP](https://www.superlogical.com/rex/docs/beta/community-mcp) (requires Rex Beta Discord membership; only route to the `#changelog` release notes)
-- Local evidence (2026-11-29): the app-bundled CLI is rex 0.1.0-preview.25 (built 2026-11-25, API revision 24), whose `rex config check` prints resume rules and whose `rex help` lists `cp`; a still-running preview.23 server (API revision 19) lacked both. `rex open` is in neither build.
+- Community: [Community MCP](https://www.superlogical.com/rex/docs/community/community-mcp) (requires Rex Discord membership)
+- Version notes: the 1.0 changes summarized here (`--env`, `rex forward ssh-agent`, `rex open`/`rex-open`, resume `env` keep rules, Mistral Vibe resume) come from the public changelog and docs as of 2026-12-04 (Server preview.26 through 1.0.1), not from a local 1.0 install.
 
 Community sources (not official; tips labeled "Community tip" above):
 

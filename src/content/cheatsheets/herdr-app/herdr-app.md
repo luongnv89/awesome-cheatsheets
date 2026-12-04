@@ -4,9 +4,9 @@ title: Herdr App — Desktop Agent Workspace Cheatsheet
 category: tool
 subcategory: agent-multiplexer
 summary: Checklist-first path to install the Herdr desktop app and herdr-core, organize agents in spaces and tabs, add SSH machines, customize settings, keys and layouts, and automate terminals with the herdr-app and hc CLIs.
-last_updated: 2026-11-03
+last_updated: 2026-11-30
 stale_after_days: 60
-upstream_version: "app v0.1.12 / core v0.1.17"
+upstream_version: "app v0.1.18 / core v0.1.22"
 tags: [herdr, herdr-app, herdr-core, agent-multiplexer, desktop, terminal, agents, ssh, cli]
 status: published
 authors:
@@ -83,6 +83,7 @@ hc --version
    ```text
    Read ~/.config/herdr-app/AGENTS.md, then move the agents list to the right and make the theme warmer.
    ```
+   Keep your own notes for agents in `~/.config/herdr-app/AGENTS.local.md` — agents read it too, and Herdr never overwrites it.
 3. Watch the agents sidebar. A space's and tab's status is its most urgent agent: **blocked > done > working > idle** (`done` = finished while you weren't looking; it turns `idle` once you look).
 4. Check what's on screen from a shell:
    ```bash
@@ -100,10 +101,11 @@ hc --version
 3. Open the command palette — every command and its key: **Ctrl+Shift+P** (**Cmd+Shift+P** on macOS).
 4. Cycle layouts with `ctrl-shift-l`. Shipped layouts: **Herdr** (`main`), **Terminals**, **Herdr 98**.
 5. Click an agent in the sidebar to jump to it; a worker without a pane opens in **peek** over your tab. Ctrl-click (Cmd-click on macOS) a live terminal address like `t7` or `vps/t7` in terminal text to peek at it.
-6. Close the window freely — terminals keep running in the core. Closing a **pane or tab** ends its terminals.
+6. Find in a terminal with **Cmd+F** (macOS) / **Ctrl+Shift+F** (Linux/Windows); rename a pane from the top of the pane menu; resize panes from the keyboard by binding `pane.resize` in `keys.json`.
+7. Close the window freely — terminals keep running in the core. Closing a **pane or tab** ends its terminals, except agents started with `--outlive-parent`.
 
 > [!WARNING]
-> After a reboot or core crash, kept panes come back as **fresh shells in their last folders** — the original command is never re-run. Restart agents yourself (their native resume, if any).
+> After a reboot or core crash, kept panes come back as **fresh shells in their last folders** — the original command is never re-run. Restart agents yourself (their native resume, if any). With herdr-core 0.1.21+, set `restore_screen = true` in `~/.config/herdr-core/config.toml` to show the program's last screen above the new shell (off by default).
 
 **Verify:** `herdr-app ls` shows each space with its named tabs and terminals.
 
@@ -121,7 +123,7 @@ All files live in `~/.config/herdr-app/` and apply **live**. An invalid edit kee
      "font_ligatures": true
    }
    ```
-   Other keys: `font`, `font_size`, `ui_font`, `theme`, `colors`, `minimum_contrast`, `clipboard_write`, `core` (path to `hc`), and macOS `option_as_alt` (`auto` / `on` / `off` / `left` / `right`).
+   Other keys: `font`, `font_size`, `font_weight` (100..900), `font_weight_bold`, `ui_font`, `terminal_line_height`, `terminal_cell_width`, `terminal_scroll_speed`, `copy_on_select`, `worktrees` (`{ "directory": "..." }`, default `~/.herdr/worktrees`), `theme`, `colors`, `minimum_contrast`, `clipboard_write`, `core` (path to `hc`), and macOS `option_as_alt` (`auto` / `on` / `off` / `left` / `right`).
 2. Rebind keys in `keys.json` — sections `global`, `terminal`, `layout:<NAME>`, `mod:<NAME>`:
    ```json
    {
@@ -164,7 +166,7 @@ All files live in `~/.config/herdr-app/` and apply **live**. An invalid edit kee
    ```
 
 > [!NOTE]
-> Remote work keeps running when your window closes or laptop sleeps, as long as the remote machine and its core stay up. SSH passwords, codes, and host-key prompts need a person at a terminal; on Windows use SSH keys or an agent.
+> Remote work keeps running when your window closes or laptop sleeps, as long as the remote machine and its core stay up. SSH passwords, codes, and host-key prompts need a person at a terminal; on Windows use SSH keys or an agent. On remote Linux, `hc machine add` / `hc machine ls` warn `! stops at logout` when systemd lingering is off — run the suggested `sudo loginctl enable-linger -- <USER>` once on that machine. If SSH needs a password or code again, run `hc machine login box`.
 
 **Verify:** `hc machine ls` lists `box`, and the app sidebar shows its spaces.
 
@@ -214,17 +216,19 @@ Use **herdr-core** to run and coordinate programs; use **herdr-app** to change w
 
 **Goal:** Safe updates, privacy settings, and a debug loop · **Time:** ~10 min · **Level:** intermediate
 
-1. Updates: installed releases download a new app in the background; it takes over on quit/reopen or via the update action (**Settings → Updates**). Terminals keep running in the core. Update core directly:
+1. Updates: installed releases download a new app in the background; it takes over on quit/reopen or via the update action (**Settings → Updates**). Terminals keep running in the core. A herdr-core installed by a package manager is not updated by the app (Settings shows a newer version is available). Update core directly:
    ```bash
    hc update
    ```
-2. Check core health:
+2. Check core health; to give new terminals this shell's environment without ending running programs, restart with `--fresh` from a terminal outside Herdr:
    ```bash
    hc server status
+   hc server restart --fresh
    ```
 3. After any config edit, look for `*.error` files in `~/.config/herdr-app/` and run `herdr-app status`.
-4. Agent missing from the sidebar? Update the agent, don't run it inside tmux within Herdr, and remember TUI agents never show in the app.
-5. Telemetry is **on by default** in releases (daily counts, never terminal content or file names). Turn it off in **Settings → Privacy** or with `"telemetry": false` in `settings.json`; `DO_NOT_TRACK=1` or `HERDR_TELEMETRY=0` in the environment disables it for one run.
+4. On macOS, herdr-core runs as its own **Herdr Core** app; allow its one-time local-network and microphone prompts (they may say herdr-core), and reopen terminals created before that update once, or programs can't reach LAN machines.
+5. Agent missing from the sidebar? Update the agent, don't run it inside tmux within Herdr, and remember TUI agents never show in the app.
+6. Telemetry is **on by default** in releases (daily counts, never terminal content or file names). Turn it off in **Settings → Privacy** or with `"telemetry": false` in `settings.json`; `DO_NOT_TRACK=1` or `HERDR_TELEMETRY=0` in the environment disables it for one run.
 
 **Verify:** `hc server status` reports a running core and `herdr-app status` shows no file or mod errors.
 
@@ -243,7 +247,7 @@ Use **herdr-core** to run and coordinate programs; use **herdr-app** to change w
 
 - ❌ Install someone else's mod without reading it — mods are trusted JavaScript, not sandboxed extensions.
 - ❌ Expect agents started in Herdr TUI to appear in the app (or vice versa).
-- ❌ Close a pane or tab you want to keep running — that ends its terminals; close the window instead.
+- ❌ Close a pane or tab you want to keep running — that ends its terminals (except `--outlive-parent` agents); close the window instead.
 - ❌ Rely on processes surviving a reboot — panes return as fresh shells.
 - ❌ Nest tmux inside Herdr terminals if you want agent status.
 - ❌ Edit files under `frame/` or shipped layouts in place — Herdr rewrites them on start.
@@ -287,11 +291,13 @@ hc file read --on box /srv/app/README.md
 # Machines
 hc machine add <USER>@<HOST> --name box
 hc machine ls
+hc machine login box               # reconnect when SSH needs a password/code again
 hc run --on box --cwd /srv/app cargo test
 
 # Core server
 hc server status
 hc server restart
+hc server restart --fresh          # take this shell's environment
 hc update
 hc templates
 hc --skill
@@ -353,7 +359,7 @@ After Steps 4–6 you should also be able to:
 
 ### Version notes
 
-- GitHub Releases are empty for both repos; versions come from the changelogs (app 0.1.12 and core 0.1.17, both 2026-11-02). The app is young — expect fast changes.
+- GitHub Releases are empty for both repos; versions come from the changelogs and releases.herdr.dev (app 0.1.18, 2026-11-24; core 0.1.22, 2026-11-22). The app is young — expect fast changes.
 - Side-by-side installation with Herdr TUI is not documented explicitly; the binaries and config folders differ and the FAQ says the TUI keeps working.
 
 </details>
