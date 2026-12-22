@@ -109,6 +109,18 @@ const isDraft = entry.data.status === 'draft';
 
   .cheatsheet-body > * { margin-bottom: 0.85rem; }
 
+  /* Portrait summary images (4:5 pages) — capped so one never fills more
+     than about a screen; phones get the full column. */
+  .cheatsheet-body img {
+    display: block;
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    margin-inline: auto;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+  }
+
   /* The layout header already renders the document title — hide the
      markdown body's own leading H1 so it doesn't duplicate it. */
   .cheatsheet-body > h1:first-of-type { display: none; }
