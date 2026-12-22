@@ -6,6 +6,12 @@ This project follows a lightweight changelog for public-facing changes. Dates us
 
 ### Added
 
+- Pi Roam tool cheatsheet: install and first sign-in, places and roles, the
+  daily session loop, instructions, skills and MCP servers, remote access and
+  sharing, machines and isolation, and building a plugin, with a prominent
+  alpha and no-sandbox warning. It is the first entry with summary images,
+  which the cheatsheet page now centers and caps at 40rem. The catalog has
+  26 published entries.
 - WebMCP support: every page registers `search_cheatsheets`,
   `list_cheatsheets` and `open_cheatsheet` on `document.modelContext` so
   AI agents in the browser can search, list and open cheatsheets; see
